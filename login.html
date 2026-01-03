@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>로그인 - Orbita</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            /* Apple-inspired Color Palette */
+            --primary-color: #007AFF;
+            --primary-dark: #0056CC;
+            --primary-light: #66B3FF;
+            --secondary-color: #FF2D92;
+            --accent-color: #00C7BE;
+            --success-color: #30D158;
+            --warning-color: #FF9F0A;
+            --danger-color: #FF453A;
+            
+            /* Apple Neutral Colors */
+            --text-primary: #1D1D1F;
+            --text-secondary: #6E6E73;
+            --text-muted: #8E8E93;
+            --text-white: #FFFFFF;
+            
+            /* Apple Glass Background Colors */
+            --bg-primary: #F2F2F7;
+            --bg-secondary: #FFFFFF;
+            --bg-card: rgba(255, 255, 255, 0.8);
+            --bg-glass: rgba(255, 255, 255, 0.72);
+            --bg-glass-strong: rgba(255, 255, 255, 0.85);
+            --bg-overlay: rgba(0, 0, 0, 0.4);
+            
+            /* Apple Glass Border & Shadow */
+            --border-color: rgba(0, 0, 0, 0.04);
+            --border-light: rgba(255, 255, 255, 0.18);
+            --shadow-glass-sm: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.08);
+            --shadow-glass-md: 0 4px 12px rgba(0, 0, 0, 0.15), 0 2px 4px rgba(0, 0, 0, 0.08);
+            --shadow-glass-lg: 0 8px 25px rgba(0, 0, 0, 0.15), 0 3px 10px rgba(0, 0, 0, 0.08);
+            --shadow-glass-xl: 0 20px 40px rgba(0, 0, 0, 0.1), 0 8px 16px rgba(0, 0, 0, 0.06);
+            
+            /* Apple Gradients */
+            --gradient-primary: linear-gradient(135deg, #007AFF 0%, #5856D6 100%);
+            --gradient-secondary: linear-gradient(135deg, #FF2D92 0%, #FF6B35 100%);
+            --gradient-success: linear-gradient(135deg, #30D158 0%, #00C7BE 100%);
+            --gradient-warning: linear-gradient(135deg, #FF9F0A 0%, #FF6B35 100%);
+            --gradient-danger: linear-gradient(135deg, #FF453A 0%, #FF2D92 100%);
+            --gradient-glass: linear-gradient(135deg, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0.1) 100%);
+            
+            /* Apple Spacing */
+            --space-xs: 0.25rem;
+            --space-sm: 0.5rem;
+            --space-md: 1rem;
+            --space-lg: 1.5rem;
+            --space-xl: 2rem;
+            --space-2xl: 3rem;
+            
+            /* Apple Border Radius */
+            --radius-xs: 0.25rem;
+            --radius-sm: 0.5rem;
+            --radius-md: 0.75rem;
+            --radius-lg: 1rem;
+            --radius-xl: 1.25rem;
+            --radius-2xl: 1.5rem;
+            --radius-3xl: 2rem;
+            --radius-full: 9999px;
+            
+            /* Apple Transitions */
+            --transition-fast: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            --transition-normal: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            --transition-slow: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .dark {
+            --text-primary: #F2F2F7;
+            --text-secondary: #AEAEB2;
+            --text-muted: #8E8E93;
+            --bg-primary: #000000;
+            --bg-secondary: #1C1C1E;
+            --bg-card: rgba(28, 28, 30, 0.8);
+            --bg-glass: rgba(28, 28, 30, 0.72);
+            --bg-glass-strong: rgba(28, 28, 30, 0.85);
+            --border-color: rgba(255, 255, 255, 0.04);
+            --border-light: rgba(255, 255, 255, 0.18);
+            --shadow-glass-sm: 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);
+            --shadow-glass-md: 0 4px 12px rgba(0, 0, 0, 0.4), 0 2px 4px rgba(0, 0, 0, 0.3);
+            --shadow-glass-lg: 0 8px 25px rgba(0, 0, 0, 0.5), 0 3px 10px rgba(0, 0, 0, 0.3);
+            --shadow-glass-xl: 0 20px 40px rgba(0, 0, 0, 0.6), 0 8px 16px rgba(0, 0, 0, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: var(--transition-slow);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Enhanced Animated Background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(0, 122, 255, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 45, 146, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(0, 199, 190, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 60% 70%, rgba(88, 86, 214, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+            animation: backgroundShift 25s ease-in-out infinite;
+        }
+
+        @keyframes backgroundShift {
+            0%, 100% { 
+                opacity: 1;
+                transform: scale(1) rotate(0deg);
+            }
+            50% { 
+                opacity: 0.8;
+                transform: scale(1.05) rotate(1deg);
+            }
+        }
+
+        /* Floating Orbs */
+        .floating-orbs {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            background: linear-gradient(45deg, rgba(0, 122, 255, 0.08), rgba(255, 45, 146, 0.08));
+            backdrop-filter: blur(2px);
+            animation: float 20s infinite ease-in-out;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .orb:nth-child(1) {
+            width: 300px;
+            height: 300px;
+            top: 5%;
+            left: 5%;
+            animation-delay: 0s;
+        }
+
+        .orb:nth-child(2) {
+            width: 200px;
+            height: 200px;
+            top: 60%;
+            right: 10%;
+            animation-delay: -7s;
+        }
+
+        .orb:nth-child(3) {
+            width: 150px;
+            height: 150px;
+            bottom: 15%;
+            left: 50%;
+            animation-delay: -14s;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px) rotate(0deg) scale(1);
+                opacity: 0.4;
+            }
+            33% {
+                transform: translateY(-20px) rotate(120deg) scale(1.05);
+                opacity: 0.6;
+            }
+            66% {
+                transform: translateY(10px) rotate(240deg) scale(0.95);
+                opacity: 0.5;
+            }
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            padding: var(--space-2xl);
+            background: var(--bg-glass);
+            backdrop-filter: blur(40px) saturate(180%);
+            -webkit-backdrop-filter: blur(40px) saturate(180%);
+            border-radius: var(--radius-3xl);
+            box-shadow: var(--shadow-glass-xl);
+            border: 1px solid var(--border-light);
+            position: relative;
+            z-index: 10;
+            animation: slideIn 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-60px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .logo-section {
+            text-align: center;
+            margin-bottom: var(--space-2xl);
+        }
+
+        .logo-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--gradient-primary);
+            border-radius: var(--radius-2xl);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            box-shadow: var(--shadow-glass-lg);
+            margin: 0 auto var(--space-lg);
+            position: relative;
+            backdrop-filter: blur(20px);
+        }
+
+        .logo-icon::after {
+            content: '';
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, #FF9F0A, #FF6B35);
+            border-radius: 50%;
+            animation: pulse 2.5s infinite;
+            box-shadow: 0 0 15px rgba(255, 159, 10, 0.5);
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.3);
+                opacity: 0.7;
+            }
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: var(--space-md);
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-bottom: var(--space-2xl);
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-lg);
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-sm);
+        }
+
+        label {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        input {
+            width: 100%;
+            padding: var(--space-lg);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-2xl);
+            font-size: 1rem;
+            background: var(--bg-glass-strong);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            color: var(--text-primary);
+            transition: var(--transition-normal);
+            font-family: inherit;
+            box-shadow: var(--shadow-glass-sm);
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.1), var(--shadow-glass-md);
+            transform: translateY(-2px);
+        }
+
+        input::placeholder {
+            color: var(--text-muted);
+        }
+
+        button {
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            padding: var(--space-lg) var(--space-xl);
+            font-size: 1.1rem;
+            border-radius: var(--radius-2xl);
+            cursor: pointer;
+            transition: var(--transition-normal);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-sm);
+            box-shadow: var(--shadow-glass-lg);
+            backdrop-filter: blur(20px);
+            font-family: inherit;
+        }
+
+        button:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: var(--shadow-glass-xl), 0 15px 35px rgba(0, 122, 255, 0.4);
+        }
+
+        button:active {
+            transform: translateY(-1px) scale(1.01);
+        }
+
+        .error {
+            color: var(--danger-color);
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-top: var(--space-xs);
+            display: flex;
+            align-items: center;
+            gap: var(--space-xs);
+        }
+
+        .links {
+            margin-top: var(--space-xl);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-md);
+        }
+
+        .links a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition-normal);
+            padding: var(--space-sm);
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-sm);
+        }
+
+        .links a:hover {
+            background: rgba(0, 122, 255, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .theme-toggle {
+            position: fixed;
+            top: var(--space-xl);
+            right: var(--space-xl);
+            background: var(--bg-glass-strong);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-light);
+            color: var(--text-primary);
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: var(--transition-normal);
+            padding: var(--space-md);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-glass-sm);
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .theme-toggle:hover {
+            transform: translateY(-3px) rotate(15deg) scale(1.1);
+            box-shadow: var(--shadow-glass-md);
+            background: var(--bg-secondary);
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: var(--space-xl);
+            right: var(--space-xl);
+            background: var(--bg-glass);
+            backdrop-filter: blur(40px) saturate(180%);
+            -webkit-backdrop-filter: blur(40px) saturate(180%);
+            color: var(--text-primary);
+            padding: var(--space-lg) var(--space-xl);
+            border-radius: var(--radius-2xl);
+            box-shadow: var(--shadow-glass-xl);
+            z-index: 2000;
+            transition: var(--transition-normal);
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            border: 1px solid var(--border-light);
+            transform: translateX(400px);
+            font-weight: 600;
+            opacity: 0;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .toast.error {
+            background: var(--gradient-danger);
+            color: white;
+        }
+
+        .toast.success {
+            background: var(--gradient-success);
+            color: white;
+        }
+
+        .toast i {
+            font-size: 1.2rem;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                margin: var(--space-lg);
+                padding: var(--space-xl);
+                max-width: none;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .logo-icon {
+                width: 60px;
+                height: 60px;
+                font-size: 1.5rem;
+            }
+
+            .theme-toggle {
+                top: var(--space-lg);
+                right: var(--space-lg);
+            }
+        }
+
+        /* Enhanced Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+            border-radius: var(--radius-full);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: var(--radius-full);
+            border: 2px solid var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-dark);
+        }
+
+        /* Enhanced Selection Styling */
+        ::selection {
+            background: rgba(0, 122, 255, 0.2);
+            color: var(--text-primary);
+        }
+
+        /* Enhanced Focus Visible */
+        *:focus-visible {
+            outline: 2px solid var(--primary-color);
+            outline-offset: 2px;
+            border-radius: var(--radius-sm);
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating Orbs -->
+    <div class="floating-orbs">
+        <div class="orb"></div>
+        <div class="orb"></div>
+        <div class="orb"></div>
+    </div>
+
+    <button class="theme-toggle" aria-label="다크 모드 전환">🌓</button>
+    
+    <div class="container">
+        <div class="logo-section">
+            <div class="logo-icon">
+                <i class="fas fa-sparkles"></i>
+            </div>
+            <h1>로그인</h1>
+            <p class="subtitle">Orbita에 다시 오신 것을 환영합니다</p>
+        </div>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="email">이메일</label>
+                <input type="email" id="email" name="email" placeholder="이메일 주소를 입력하세요" required>
+                <div class="error" id="email-error"></div>
+            </div>
+            <div class="form-group">
+                <label for="password">비밀번호</label>
+                <input type="password" id="password" name="password" placeholder="비밀번호를 입력하세요" required>
+                <div class="error" id="password-error"></div>
+            </div>
+            <button type="submit">
+                <i class="fas fa-sign-in-alt"></i>
+                로그인
+            </button>
+        </form>
+        
+        <div class="links">
+            <a href="signup.html">
+                <i class="fas fa-user-plus"></i>
+                계정이 없으신가요? 회원가입
+            </a>
+            <a href="index.html">
+                <i class="fas fa-arrow-left"></i>
+                뒤로가기
+            </a>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage"></span>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-auth.js";
+        import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBfk2X_6fN4GXA5rMZMO6C-rtV4d22vDR8",
+            authDomain: "orbita-88aa5.firebaseapp.com",
+            projectId: "orbita-88aa5",
+            storageBucket: "orbita-88aa5.appspot.com",
+            messagingSenderId: "545407372590",
+            appId: "1:545407372590:web:046d5a8ee68e257a35bebf",
+            measurementId: "G-MFBX03WW67"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                try {
+                    const userRef = doc(db, "users", user.uid);
+                    const userDoc = await getDoc(userRef);
+                    
+                    // isSurveyCompleted 값이 없거나 false면 info.html로 리디렉션
+                    if (!userDoc.exists() || userDoc.data().isSurveyCompleted !== true) {
+                        console.log("Survey not completed, redirecting to info.html");
+                        window.location.href = 'info.html';
+                    } else {
+                        window.location.href = 'main.html';
+                    }
+                } catch (error) {
+                    console.error("Error checking user status:", error);
+                    showToast('사용자 정보를 불러오는 중 오류가 발생했습니다.', 'error');
+                }
+            } else {
+                console.log("User is not logged in");
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('loginForm').addEventListener('submit', function(event) {
+                event.preventDefault();
+                const email = document.getElementById('email').value.trim();
+                const password = document.getElementById('password').value.trim();
+
+                // 입력 검증
+                clearErrors();
+
+                if (!email || !password) {
+                    showToast('모든 필드를 입력해주세요.', 'error');
+                    return;
+                }
+
+                if (!isValidEmail(email)) {
+                    showError('email-error', '유효한 이메일 주소를 입력해주세요.');
+                    showToast('유효한 이메일 주소를 입력해주세요.', 'error');
+                    return;
+                }
+
+                handleLogin(email, password);
+            });
+
+            const isDarkMode = localStorage.getItem('darkMode') === 'true';
+            document.body.classList.toggle('dark', isDarkMode);
+            updateThemeIcon(isDarkMode);
+
+            document.querySelector('.theme-toggle').addEventListener('click', () => {
+                document.body.classList.toggle('dark');
+                const isDark = document.body.classList.contains('dark');
+                localStorage.setItem('darkMode', isDark);
+                updateThemeIcon(isDark);
+            });
+        });
+
+        function handleLogin(email, password) {
+            const auth = getAuth();
+            signInWithEmailAndPassword(auth, email, password)
+                .then((userCredential) => {
+                    const user = userCredential.user;
+                    console.log("User logged in:", user.email);
+                    showToast('로그인 성공!', 'success');
+                })
+                .catch((error) => {
+                    let errorMessage = '로그인에 실패했습니다.';
+
+                    switch (error.code) {
+                        case 'auth/user-not-found':
+                            errorMessage = '등록되지 않은 사용자입니다.';
+                            showError('email-error', errorMessage);
+                            break;
+                        case 'auth/wrong-password':
+                            errorMessage = '비밀번호가 틀렸습니다.';
+                            showError('password-error', errorMessage);
+                            break;
+                        case 'auth/invalid-email':
+                            errorMessage = '유효한 이메일 주소를 입력하세요.';
+                            showError('email-error', errorMessage);
+                            break;
+                        case 'auth/too-many-requests':
+                            errorMessage = '너무 많은 로그인 시도가 있었습니다. 잠시 후 다시 시도해주세요.';
+                            break;
+                        case 'auth/user-disabled':
+                            errorMessage = '비활성화된 계정입니다.';
+                            break;
+                        default:
+                            errorMessage = '이메일 또는 비밀번호가 올바르지 않습니다.';
+                    }
+
+                    console.error("Login failed:", errorMessage);
+                    showToast(errorMessage, 'error');
+                });
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            const toastIcon = toast.querySelector('i');
+            
+            toastMessage.textContent = message;
+            
+            // 토스트 타입에 따른 아이콘 변경
+            toast.className = `toast ${type}`;
+            if (type === 'error') {
+                toastIcon.className = 'fas fa-exclamation-circle';
+            } else if (type === 'success') {
+                toastIcon.className = 'fas fa-check-circle';
+            }
+            
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        function showError(elementId, message) {
+            const errorElement = document.getElementById(elementId);
+            if (errorElement) {
+                errorElement.innerHTML = `<i class="fas fa-exclamation-triangle"></i> ${message}`;
+            }
+        }
+
+        function clearErrors() {
+            const errorElements = document.querySelectorAll('.error');
+            errorElements.forEach(element => {
+                element.innerHTML = '';
+            });
+        }
+
+        function isValidEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+
+        function updateThemeIcon(isDark) {
+            document.querySelector('.theme-toggle').textContent = isDark ? '☀️' : '🌓';
+        }
+    </script>
+</body>
+</html>

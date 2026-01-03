@@ -1,0 +1,3659 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orbita - To-Do 리스트</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <link href='https://cdn.jsdelivr.net/npm/fullcalendar@5.10.2/main.min.css' rel='stylesheet' />
+    <link rel="manifest" href="manifest.json">
+    <style>
+:root {
+  /* Apple-inspired Color Palette */
+  --primary-color: #007aff;
+  --primary-dark: #0056cc;
+  --primary-light: #66b3ff;
+  --secondary-color: #ff2d92;
+  --accent-color: #00c7be;
+  --success-color: #30d158;
+  --warning-color: #ff9f0a;
+  --danger-color: #ff453a;
+
+  /* Apple Neutral Colors */
+  --text-primary: #1d1d1f;
+  --text-secondary: #6e6e73;
+  --text-muted: #8e8e93;
+  --text-white: #ffffff;
+
+  /* Apple Glass Background Colors */
+  --bg-primary: #f2f2f7;
+  --bg-secondary: #ffffff;
+  --bg-card: rgba(255, 255, 255, 0.8);
+  --bg-glass: rgba(255, 255, 255, 0.72);
+  --bg-glass-strong: rgba(255, 255, 255, 0.85);
+  --bg-overlay: rgba(0, 0, 0, 0.4);
+
+  /* Apple Glass Border & Shadow */
+  --border-color: rgba(0, 0, 0, 0.04);
+  --border-light: rgba(255, 255, 255, 0.18);
+  --shadow-glass-sm: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.08);
+  --shadow-glass-md: 0 4px 12px rgba(0, 0, 0, 0.15), 0 2px 4px rgba(0, 0, 0, 0.08);
+  --shadow-glass-lg: 0 8px 25px rgba(0, 0, 0, 0.15), 0 3px 10px rgba(0, 0, 0, 0.08);
+  --shadow-glass-xl: 0 20px 40px rgba(0, 0, 0, 0.1), 0 8px 16px rgba(0, 0, 0, 0.06);
+
+  /* Apple Gradients */
+  --gradient-primary: linear-gradient(135deg, #007aff 0%, #5856d6 100%);
+  --gradient-secondary: linear-gradient(135deg, #ff2d92 0%, #ff6b35 100%);
+  --gradient-success: linear-gradient(135deg, #30d158 0%, #00c7be 100%);
+  --gradient-warning: linear-gradient(135deg, #ff9f0a 0%, #ff6b35 100%);
+  --gradient-danger: linear-gradient(135deg, #ff453a 0%, #ff2d92 100%);
+  --gradient-glass: linear-gradient(135deg, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0.1) 100%);
+  /* New: Subtle reflection gradient for light mode */
+  --gradient-reflection-light: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.08) 0%,
+    transparent 40%,
+    rgba(255, 255, 255, 0.02) 100%
+  );
+
+  /* Apple Spacing */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+
+  /* Apple Border Radius */
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 2rem;
+  --radius-full: 9999px;
+
+  /* Apple Transitions */
+  --transition-fast: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --transition-normal: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --transition-slow: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.dark {
+  --text-primary: #f2f2f7;
+  --text-secondary: #aeaeb2;
+  --text-muted: #8e8e93;
+  --bg-primary: #000000;
+  --bg-secondary: #1c1c1e;
+  --bg-card: rgba(28, 28, 30, 0.8);
+  --bg-glass: rgba(28, 28, 30, 0.72);
+  --bg-glass-strong: rgba(28, 28, 30, 0.85);
+  --border-color: rgba(255, 255, 255, 0.04);
+  --border-light: rgba(255, 255, 255, 0.18);
+  --shadow-glass-sm: 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-glass-md: 0 4px 12px rgba(0, 0, 0, 0.4), 0 2px 4px rgba(0, 0, 0, 0.3);
+  --shadow-glass-lg: 0 8px 25px rgba(0, 0, 0, 0.5), 0 3px 10px rgba(0, 0, 0, 0.3);
+  --shadow-glass-xl: 0 20px 40px rgba(0, 0, 0, 0.6), 0 8px 16px rgba(0, 0, 0, 0.4);
+  /* New: Subtle reflection gradient for dark mode */
+  --gradient-reflection-dark: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.03) 0%,
+    transparent 40%,
+    rgba(255, 255, 255, 0.01) 100%
+  );
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  transition: var(--transition-slow);
+  min-height: 100vh;
+  display: flex;
+  position: relative;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Enhanced Animated Background with Apple-style gradients */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 20% 80%, rgba(0, 122, 255, 0.15) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(255, 45, 146, 0.15) 0%, transparent 50%),
+    radial-gradient(circle at 40% 40%, rgba(0, 199, 190, 0.15) 0%, transparent 50%),
+    radial-gradient(circle at 60% 70%, rgba(88, 86, 214, 0.1) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: -1;
+  animation: backgroundShift 25s ease-in-out infinite;
+}
+
+@keyframes backgroundShift {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.05) rotate(1deg);
+  }
+}
+
+/* Enhanced Floating Elements with Apple-style blur */
+.floating-orbs {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  background: linear-gradient(45deg, rgba(0, 122, 255, 0.08), rgba(255, 45, 146, 0.08));
+  backdrop-filter: blur(2px);
+  animation: float 20s infinite ease-in-out;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.orb:nth-child(1) {
+  width: 300px;
+  height: 300px;
+  top: 5%;
+  left: 5%;
+  animation-delay: 0s;
+}
+
+.orb:nth-child(2) {
+  width: 200px;
+  height: 200px;
+  top: 60%;
+  right: 10%;
+  animation-delay: -7s;
+}
+
+.orb:nth-child(3) {
+  width: 150px;
+  height: 150px;
+  bottom: 15%;
+  left: 50%;
+  animation-delay: -14s;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg) scale(1);
+    opacity: 0.4;
+  }
+  33% {
+    transform: translateY(-20px) rotate(120deg) scale(1.05);
+    opacity: 0.6;
+  }
+  66% {
+    transform: translateY(10px) rotate(240deg) scale(0.95);
+    opacity: 0.5;
+  }
+}
+
+/* Apple-style Sidebar with enhanced glass effect */
+.sidebar {
+  width: 320px;
+  background: var(--bg-glass);
+  backdrop-filter: blur(40px) saturate(180%);
+  -webkit-backdrop-filter: blur(40px) saturate(180%);
+  border-right: 1px solid var(--border-light);
+  padding: var(--space-xl);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  overflow-y: auto;
+  box-shadow: var(--shadow-glass-xl);
+  border-radius: 0 var(--radius-2xl) var(--radius-2xl) 0;
+}
+
+.sidebar-header {
+  margin-bottom: var(--space-xl);
+}
+
+.sidebar-header h1 {
+  font-size: 2.25rem;
+  font-weight: 800;
+  margin-bottom: var(--space-lg);
+  background: linear-gradient(135deg, #007aff, #5856d6, #ff2d92);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  letter-spacing: -0.02em;
+}
+
+.logo-icon {
+  width: 48px;
+  height: 48px;
+  background: var(--gradient-primary);
+  border-radius: var(--radius-xl);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 1.4rem;
+  box-shadow: var(--shadow-glass-lg);
+  position: relative;
+  backdrop-filter: blur(20px);
+}
+
+.logo-icon::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 14px;
+  height: 14px;
+  background: linear-gradient(135deg, #ff9f0a, #ff6b35);
+  border-radius: 50%;
+  animation: pulse 2.5s infinite;
+  box-shadow: 0 0 10px rgba(255, 159, 10, 0.5);
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.3);
+    opacity: 0.7;
+  }
+}
+
+.user-profile {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  padding: var(--space-lg);
+  border-radius: var(--radius-2xl);
+  transition: var(--transition-normal);
+  background: var(--bg-glass-strong);
+  backdrop-filter: blur(30px) saturate(180%);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-glass-md);
+}
+
+.user-profile:hover {
+  background: var(--bg-card);
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: var(--shadow-glass-lg);
+}
+
+.user-avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: var(--radius-xl);
+  background: var(--gradient-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  margin-right: var(--space-md);
+  font-size: 1.4rem;
+  color: white;
+  box-shadow: var(--shadow-glass-md);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.user-info {
+  flex-grow: 1;
+}
+
+.user-name {
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: var(--text-primary);
+  margin-bottom: var(--space-xs);
+}
+
+.user-email {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.sidebar-search {
+  margin-bottom: var(--space-xl);
+}
+
+.search-input-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.search-input {
+  width: 100%;
+  padding: var(--space-md) var(--space-md) var(--space-md) 3.5rem;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-2xl);
+  background: var(--bg-glass-strong);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  transition: var(--transition-normal);
+  font-family: inherit;
+  box-shadow: var(--shadow-glass-sm);
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.1), var(--shadow-glass-md);
+  transform: translateY(-2px);
+}
+
+.search-input::placeholder {
+  color: var(--text-muted);
+}
+
+.search-icon {
+  position: absolute;
+  left: var(--space-md);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  font-size: 1rem;
+}
+
+.clear-search {
+  position: absolute;
+  right: var(--space-md);
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: var(--space-xs);
+  border-radius: var(--radius-md);
+  transition: var(--transition-fast);
+}
+
+.clear-search:hover {
+  color: var(--text-primary);
+  background: var(--bg-secondary);
+}
+
+.sidebar-buttons {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.sidebar-button {
+  background: none;
+  border: none;
+  color: var(--text-primary);
+  cursor: pointer;
+  padding: var(--space-lg);
+  width: 100%;
+  text-align: left;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  transition: var(--transition-normal);
+  border-radius: var(--radius-2xl);
+  font-weight: 500;
+  position: relative;
+  overflow: hidden;
+}
+
+.sidebar-button::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(0, 122, 255, 0.1), transparent);
+  transition: left 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.sidebar-button:hover::before {
+  left: 100%;
+}
+
+.sidebar-button:hover {
+  background: var(--bg-glass-strong);
+  backdrop-filter: blur(20px);
+  transform: translateX(6px);
+  box-shadow: var(--shadow-glass-md);
+}
+
+.sidebar-button.active {
+  background: var(--gradient-primary);
+  color: white;
+  box-shadow: var(--shadow-glass-lg);
+  backdrop-filter: blur(20px);
+}
+
+.sidebar-button i {
+  margin-right: var(--space-md);
+  width: 20px;
+  font-size: 1.1rem;
+}
+
+/* Enhanced Header for Mobile with Apple-style glass */
+.header {
+  display: none;
+  background: var(--bg-glass);
+  backdrop-filter: blur(40px) saturate(180%);
+  -webkit-backdrop-filter: blur(40px) saturate(180%);
+  color: var(--text-primary);
+  padding: var(--space-md);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-shadow: var(--shadow-glass-lg);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 100%;
+}
+
+.header-title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, #007aff, #ff2d92);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: -0.02em;
+}
+
+.header-buttons {
+  display: flex;
+  gap: var(--space-xs);
+  align-items: center;
+}
+
+/* Mobile optimizations */
+@media (max-width: 857px) {
+  .header-buttons {
+    gap: 0.125rem;
+  }
+
+  .header-buttons .sidebar-button {
+    padding: var(--space-sm);
+    min-width: 44px;
+    height: 44px;
+    border-radius: var(--radius-xl);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .header-buttons .user-profile {
+    padding: var(--space-xs);
+    min-width: 44px;
+    height: 44px;
+  }
+
+  .header-buttons .user-avatar {
+    width: 36px;
+    height: 36px;
+    margin-right: 0;
+    font-size: 1rem;
+  }
+}
+
+/* Enhanced Main Content */
+.main-content {
+  flex-grow: 1;
+  padding: var(--space-xl);
+  overflow-y: auto;
+  background: transparent;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* Enhanced Stats Dashboard with Apple-style cards */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-lg);
+  margin-bottom: var(--space-xl);
+}
+
+.stat-card {
+  background: var(--bg-glass);
+  backdrop-filter: blur(40px) saturate(180%);
+  -webkit-backdrop-filter: blur(40px) saturate(180%);
+  border-radius: var(--radius-3xl);
+  padding: var(--space-xl);
+  box-shadow: var(--shadow-glass-xl);
+  transition: var(--transition-normal);
+  border: 1px solid var(--border-light);
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--gradient-primary);
+  border-radius: var(--radius-3xl) var(--radius-3xl) 0 0;
+}
+
+.stat-card:hover {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: var(--shadow-glass-xl), 0 25px 50px rgba(0, 122, 255, 0.15);
+}
+
+.stat-card.total::before {
+  background: var(--gradient-primary);
+}
+.stat-card.completed::before {
+  background: var(--gradient-success);
+}
+.stat-card.pending::before {
+  background: var(--gradient-warning);
+}
+.stat-card.progress::before {
+  background: var(--gradient-danger);
+}
+
+.stat-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.stat-info h3 {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: var(--space-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.stat-info p {
+  font-size: 2.75rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+}
+
+.stat-icon {
+  width: 68px;
+  height: 68px;
+  border-radius: var(--radius-2xl);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.875rem;
+  color: white;
+  box-shadow: var(--shadow-glass-lg);
+  backdrop-filter: blur(20px);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.stat-icon.total {
+  background: var(--gradient-primary);
+}
+.stat-icon.completed {
+  background: var(--gradient-success);
+}
+.stat-icon.pending {
+  background: var(--gradient-warning);
+}
+.stat-icon.progress {
+  background: var(--gradient-danger);
+}
+
+/* Enhanced Cards with Apple-style glass */
+.card {
+  background: var(--bg-glass);
+  backdrop-filter: blur(40px) saturate(180%);
+  -webkit-backdrop-filter: blur(40px) saturate(180%);
+  border-radius: var(--radius-3xl);
+  box-shadow: var(--shadow-glass-xl);
+  padding: var(--space-2xl);
+  margin-bottom: var(--space-xl);
+  transition: var(--transition-normal);
+  border: 1px solid var(--border-light);
+}
+
+.card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-glass-xl), 0 25px 50px rgba(0, 0, 0, 0.1);
+}
+
+/* Search Section */
+.search-card {
+  margin-bottom: var(--space-lg);
+}
+
+.search-header {
+  margin-bottom: var(--space-lg);
+}
+
+.search-header h3 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.search-header i {
+  color: var(--primary-color);
+  font-size: 1.1rem;
+}
+
+.search-stats {
+  margin-top: var(--space-md);
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  text-align: center;
+  padding: var(--space-md);
+  background: var(--bg-glass-strong);
+  border-radius: var(--radius-2xl);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--border-light);
+}
+
+/* Enhanced Progress Bar with Apple-style */
+.progress-section {
+  margin-bottom: var(--space-xl);
+}
+
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-lg);
+}
+
+.progress-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.progress-percentage {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--primary-color);
+}
+
+.progress-bar {
+  height: 14px;
+  background: var(--bg-glass-strong);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  position: relative;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+  border: 1px solid var(--border-light);
+}
+
+.progress {
+  height: 100%;
+  background: var(--gradient-primary);
+  transition: width 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  border-radius: var(--radius-full);
+  position: relative;
+  box-shadow: 0 0 20px rgba(0, 122, 255, 0.3);
+}
+
+.progress::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  animation: shimmer 2.5s infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* Enhanced Date Navigation */
+.date-navigation {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: var(--space-xl);
+  gap: var(--space-lg);
+}
+
+.date-nav-button {
+  background: var(--bg-glass-strong);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  color: var(--text-primary);
+  border: 1px solid var(--border-light);
+  padding: var(--space-md) var(--space-lg);
+  font-size: 1rem;
+  border-radius: var(--radius-2xl);
+  cursor: pointer;
+  transition: var(--transition-normal);
+  font-weight: 600;
+  box-shadow: var(--shadow-glass-md);
+}
+
+.date-nav-button:hover {
+  background: var(--primary-color);
+  color: white;
+  border-color: var(--primary-color);
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: var(--shadow-glass-lg), 0 10px 25px rgba(0, 122, 255, 0.3);
+}
+
+.date-display {
+  font-size: 1.875rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  padding: var(--space-lg) var(--space-2xl);
+  background: var(--bg-glass);
+  border-radius: var(--radius-3xl);
+  box-shadow: var(--shadow-glass-xl);
+  backdrop-filter: blur(40px) saturate(180%);
+  -webkit-backdrop-filter: blur(40px) saturate(180%);
+  border: 1px solid var(--border-light);
+  letter-spacing: -0.02em;
+}
+
+/* Enhanced Todo Form */
+.todo-form {
+  margin-bottom: var(--space-xl);
+}
+
+.form-main-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-lg);
+  margin-bottom: var(--space-lg);
+}
+
+.form-details-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: var(--space-lg);
+}
+
+.todo-input {
+  padding: var(--space-lg);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-2xl);
+  font-size: 1.1rem;
+  background: var(--bg-glass-strong);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  color: var(--text-primary);
+  transition: var(--transition-normal);
+  font-family: inherit;
+  box-shadow: var(--shadow-glass-sm);
+}
+
+.todo-priority,
+.todo-tag,
+.todo-time {
+  padding: var(--space-md);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-2xl);
+  font-size: 0.95rem;
+  background: var(--bg-glass-strong);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  color: var(--text-primary);
+  transition: var(--transition-normal);
+  font-family: inherit;
+  box-shadow: var(--shadow-glass-sm);
+}
+
+.todo-input:focus,
+.todo-priority:focus,
+.todo-tag:focus,
+.todo-time:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.1), var(--shadow-glass-md);
+  transform: translateY(-3px);
+}
+
+.add-button {
+  background: var(--gradient-primary);
+  color: white;
+  border: none;
+  padding: var(--space-lg) var(--space-2xl);
+  font-size: 1.1rem;
+  border-radius: var(--radius-2xl);
+  cursor: pointer;
+  transition: var(--transition-normal);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  box-shadow: var(--shadow-glass-lg);
+  white-space: nowrap;
+  backdrop-filter: blur(20px);
+}
+
+.add-button:hover {
+  transform: translateY(-4px) scale(1.05);
+  box-shadow: var(--shadow-glass-xl), 0 15px 35px rgba(0, 122, 255, 0.4);
+}
+
+.add-button:active {
+  transform: translateY(-2px) scale(1.02);
+}
+
+/* Form Labels */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.form-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: var(--space-xs);
+}
+
+/* Enhanced Filters */
+.filters {
+  display: flex;
+  gap: var(--space-md);
+  margin-bottom: var(--space-xl);
+  flex-wrap: wrap;
+}
+
+.filter-button {
+  background: var(--bg-glass-strong);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--border-light);
+  color: var(--text-primary);
+  cursor: pointer;
+  padding: var(--space-md) var(--space-lg);
+  font-size: 0.95rem;
+  border-radius: var(--radius-full);
+  transition: var(--transition-normal);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  box-shadow: var(--shadow-glass-sm);
+}
+
+.filter-button:hover {
+  transform: translateY(-3px);
+  border-color: var(--primary-color);
+  box-shadow: var(--shadow-glass-md);
+}
+
+.filter-button.active {
+  background: var(--gradient-primary);
+  color: white;
+  border-color: transparent;
+  box-shadow: var(--shadow-glass-lg);
+}
+
+.filter-button.disabled,
+.filter-button:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+  cursor: not-allowed;
+}
+
+/* Enhanced Todo List */
+.todo-list {
+  list-style-type: none;
+  padding: 0;
+}
+
+.todo-item {
+  display: flex;
+  align-items: center;
+  background: var(--bg-glass);
+  backdrop-filter: blur(40px) saturate(180%);
+  -webkit-backdrop-filter: blur(40px) saturate(180%);
+  padding: var(--space-xl);
+  border-radius: var(--radius-3xl);
+  margin-bottom: var(--space-lg);
+  transition: var(--transition-normal);
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-glass-lg);
+  position: relative;
+  overflow: hidden;
+  animation: slideIn 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.todo-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  background: var(--warning-color);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+
+.todo-item.priority-high::before {
+  background: var(--danger-color);
+}
+.todo-item.priority-medium::before {
+  background: var(--warning-color);
+}
+.todo-item.priority-low::before {
+  background: var(--success-color);
+}
+
+.todo-item:hover {
+  transform: translateY(-6px) scale(1.02);
+  border-color: var(--primary-color);
+  box-shadow: var(--shadow-glass-xl), 0 20px 40px rgba(0, 122, 255, 0.15);
+}
+
+.todo-item.completed {
+  opacity: 0.7;
+  background: var(--bg-secondary);
+}
+
+.todo-item.removing {
+  animation: slideOut 0.4s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-40px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes slideOut {
+  to {
+    opacity: 0;
+    transform: translateY(-40px) scale(0.9);
+  }
+}
+
+.todo-checkbox {
+  margin-right: var(--space-xl);
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-lg);
+  border: 3px solid var(--primary-color);
+  appearance: none;
+  cursor: pointer;
+  transition: var(--transition-normal);
+  position: relative;
+  background: var(--bg-card);
+  box-shadow: var(--shadow-glass-sm);
+}
+
+.todo-checkbox:checked {
+  background: var(--gradient-primary);
+  border-color: var(--primary-color);
+  transform: scale(1.1);
+  box-shadow: 0 0 20px rgba(0, 122, 255, 0.4);
+}
+
+.todo-checkbox:checked::after {
+  content: "✓";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: white;
+  font-weight: bold;
+  font-size: 18px;
+}
+
+.todo-content {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.todo-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.todo-text {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  transition: var(--transition-normal);
+  line-height: 1.4;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.completed .todo-text {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.todo-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.todo-tag {
+  background: var(--bg-glass-strong);
+  backdrop-filter: blur(20px);
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-full);
+  font-weight: 600;
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border: 1px solid var(--border-light);
+}
+
+.todo-priority {
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.priority-high {
+  color: var(--danger-color);
+}
+.priority-medium {
+  color: var(--warning-color);
+}
+.priority-low {
+  color: var(--success-color);
+}
+
+.todo-actions {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.action-button {
+  background: var(--bg-glass-strong);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--border-light);
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: var(--space-md);
+  transition: var(--transition-normal);
+  border-radius: var(--radius-xl);
+  font-size: 1.1rem;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-glass-sm);
+}
+
+.action-button:hover {
+  background: var(--bg-secondary);
+  transform: translateY(-3px) scale(1.1);
+  box-shadow: var(--shadow-glass-md);
+}
+
+.delete-button:hover {
+  color: var(--danger-color);
+  border-color: var(--danger-color);
+  background: rgba(255, 69, 58, 0.1);
+  box-shadow: 0 0 20px rgba(255, 69, 58, 0.3);
+}
+
+.share-button:hover {
+  color: var(--primary-color);
+  border-color: var(--primary-color);
+  background: rgba(0, 122, 255, 0.1);
+  box-shadow: 0 0 20px rgba(0, 122, 255, 0.3);
+}
+
+/* Enhanced Memo Card */
+.memo-card {
+  background: var(--bg-glass);
+  backdrop-filter: blur(40px) saturate(180%);
+  -webkit-backdrop-filter: blur(40px) saturate(180%);
+  border-radius: var(--radius-3xl);
+  box-shadow: var(--shadow-glass-xl);
+  padding: var(--space-2xl);
+  margin-bottom: var(--space-xl);
+  transition: var(--transition-normal);
+  border: 1px solid var(--border-light);
+}
+
+.memo-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-xl);
+}
+
+.memo-title {
+  font-size: 1.875rem;
+  font-weight: 800;
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  letter-spacing: -0.02em;
+}
+
+.memo-textarea {
+  width: 100%;
+  min-height: 280px;
+  padding: var(--space-xl);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-3xl);
+  background: var(--bg-glass-strong);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 1.1rem;
+  resize: vertical;
+  transition: var(--transition-normal);
+  margin-bottom: var(--space-xl);
+  line-height: 1.6;
+  box-shadow: var(--shadow-glass-sm);
+}
+
+.memo-textarea:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.1), var(--shadow-glass-md);
+  transform: translateY(-2px);
+}
+
+.memo-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-md);
+}
+
+.memo-button {
+  background: var(--gradient-primary);
+  color: white;
+  border: none;
+  padding: var(--space-md) var(--space-xl);
+  font-size: 1rem;
+  border-radius: var(--radius-2xl);
+  cursor: pointer;
+  transition: var(--transition-normal);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  box-shadow: var(--shadow-glass-lg);
+  backdrop-filter: blur(20px);
+}
+
+.memo-button:hover {
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: var(--shadow-glass-xl), 0 15px 35px rgba(0, 122, 255, 0.4);
+}
+
+.memo-button.clear {
+  background: var(--gradient-danger);
+}
+
+.memo-button.clear:hover {
+  box-shadow: var(--shadow-glass-xl), 0 15px 35px rgba(255, 69, 58, 0.4);
+}
+
+/* Enhanced Image Upload */
+.image-upload {
+  margin-bottom: var(--space-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.image-upload-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  cursor: pointer;
+  padding: var(--space-xl);
+  background: var(--bg-glass-strong);
+  backdrop-filter: blur(20px);
+  border-radius: var(--radius-2xl);
+  transition: var(--transition-normal);
+  width: fit-content;
+  border: 2px dashed var(--border-light);
+  font-weight: 600;
+  color: var(--text-secondary);
+  box-shadow: var(--shadow-glass-sm);
+}
+
+.image-upload-label:hover {
+  background: var(--bg-card);
+  border-color: var(--primary-color);
+  transform: translateY(-3px);
+  color: var(--primary-color);
+  box-shadow: var(--shadow-glass-md);
+}
+
+.image-upload-input {
+  display: none;
+}
+
+.image-preview-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-lg);
+  margin: var(--space-lg) 0;
+}
+
+.image-preview {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  border-radius: var(--radius-2xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-glass-lg);
+  background: var(--bg-secondary);
+  transition: var(--transition-normal);
+  border: 1px solid var(--border-light);
+}
+
+.image-preview:hover {
+  transform: scale(1.05) translateY(-5px);
+  box-shadow: var(--shadow-glass-xl);
+}
+
+.image-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.image-delete {
+  position: absolute;
+  top: var(--space-sm);
+  right: var(--space-sm);
+  background: rgba(0, 0, 0, 0.8);
+  color: white;
+  border: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: var(--transition-normal);
+  backdrop-filter: blur(10px);
+}
+
+.image-delete:hover {
+  background: var(--danger-color);
+  transform: scale(1.2);
+  box-shadow: 0 0 20px rgba(255, 69, 58, 0.5);
+}
+
+.upload-progress {
+  width: 100%;
+  height: 8px;
+  background: var(--bg-secondary);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  display: none;
+}
+
+.upload-progress-bar {
+  height: 100%;
+  background: var(--gradient-primary);
+  width: 0;
+  transition: width 0.3s;
+}
+
+.upload-status {
+  font-size: 0.95rem;
+  color: var(--primary-color);
+  display: none;
+  margin-top: var(--space-sm);
+  font-weight: 600;
+}
+
+/* Enhanced Modals */
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 1000;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--bg-overlay);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.modal-content {
+  background: var(--bg-glass);
+  backdrop-filter: blur(40px) saturate(180%);
+  -webkit-backdrop-filter: blur(40px) saturate(180%);
+  margin: 10% auto;
+  padding: var(--space-2xl);
+  border-radius: var(--radius-3xl);
+  width: 90%;
+  max-width: 500px;
+  box-shadow: var(--shadow-glass-xl);
+  border: 1px solid var(--border-light);
+  animation: modalSlideIn 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+@keyframes modalSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-60px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.close {
+  color: var(--text-muted);
+  float: right;
+  font-size: 28px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: var(--transition-normal);
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--bg-glass-strong);
+  backdrop-filter: blur(20px);
+}
+
+.close:hover {
+  color: var(--danger-color);
+  background: rgba(255, 69, 58, 0.1);
+  transform: scale(1.1);
+}
+
+/* Enhanced Share Modal */
+.share-options {
+  margin-top: var(--space-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.share-option {
+  background: var(--bg-glass-strong);
+  backdrop-filter: blur(20px);
+  padding: var(--space-xl);
+  border-radius: var(--radius-2xl);
+  cursor: pointer;
+  transition: var(--transition-normal);
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-glass-sm);
+}
+
+.share-option:hover {
+  background: var(--bg-secondary);
+  border-color: var(--primary-color);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-glass-md);
+}
+
+.share-option i {
+  color: var(--primary-color);
+  font-size: 1.5rem;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 122, 255, 0.1);
+  border-radius: var(--radius-xl);
+}
+
+.share-option-text {
+  flex-grow: 1;
+}
+
+.share-option-text h3 {
+  font-weight: 700;
+  margin-bottom: var(--space-xs);
+  color: var(--text-primary);
+}
+
+.share-option-text p {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+/* Enhanced Toast */
+.toast {
+  position: fixed;
+  bottom: var(--space-xl);
+  right: var(--space-xl);
+  background: var(--bg-glass);
+  backdrop-filter: blur(40px) saturate(180%);
+  -webkit-backdrop-filter: blur(40px) saturate(180%);
+  color: var(--text-primary);
+  padding: var(--space-lg) var(--space-xl);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-glass-xl);
+  z-index: 2000;
+  transition: var(--transition-normal);
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  border: 1px solid var(--border-light);
+  transform: translateX(400px);
+  font-weight: 600;
+}
+
+.toast.show {
+  transform: translateX(0);
+}
+
+.toast i {
+  color: var(--success-color);
+  font-size: 1.2rem;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(48, 209, 88, 0.1);
+  border-radius: 50%;
+}
+
+/* Enhanced Calendar */
+#calendar {
+  height: 700px;
+  border-radius: var(--radius-3xl);
+  overflow: hidden;
+  background: var(--bg-card);
+  box-shadow: var(--shadow-glass-lg);
+  border: 1px solid var(--border-light);
+}
+
+.fc-header-toolbar {
+  margin-bottom: 1.5em;
+  padding: var(--space-lg);
+  background: var(--bg-glass);
+  border-radius: var(--radius-2xl);
+  backdrop-filter: blur(40px) saturate(180%);
+  -webkit-backdrop-filter: blur(40px) saturate(180%);
+  border: 1px solid var(--border-light);
+}
+
+.fc .fc-button-primary {
+  background: var(--gradient-primary);
+  border: none;
+  border-radius: var(--radius-xl);
+  padding: var(--space-sm) var(--space-lg);
+  font-weight: 600;
+  box-shadow: var(--shadow-glass-md);
+  backdrop-filter: blur(20px);
+}
+
+.fc .fc-button-primary:hover {
+  background: var(--gradient-primary);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-glass-lg);
+}
+
+.fc .fc-button-primary:not(:disabled):active,
+.fc .fc-button-primary:not(:disabled).fc-button-active {
+  background: var(--primary-dark);
+}
+
+.fc-theme-standard td,
+.fc-theme-standard th {
+  border-color: var(--border-color);
+}
+
+.fc-daygrid-day-number {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.fc-col-header-cell-cushion {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.fc-day-today {
+  background-color: rgba(0, 122, 255, 0.1) !important;
+}
+
+.fc-event {
+  border-radius: var(--radius-md);
+  border: none;
+  padding: 4px 8px;
+  font-weight: 600;
+  box-shadow: var(--shadow-glass-sm);
+}
+
+/* Profile Modal Logout Button */
+.profile-modal-logout {
+  background: var(--gradient-danger);
+  color: white;
+  border: none;
+  border-radius: var(--radius-2xl);
+  padding: var(--space-md) var(--space-xl);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: var(--space-xl);
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  transition: var(--transition-normal);
+  box-shadow: var(--shadow-glass-lg);
+  backdrop-filter: blur(20px);
+}
+
+.profile-modal-logout:hover {
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: var(--shadow-glass-xl), 0 15px 35px rgba(255, 69, 58, 0.4);
+}
+
+/* Share Complete Modal */
+#shareCompleteModal .modal-content {
+  padding: var(--space-2xl);
+  text-align: center;
+  max-width: 400px;
+}
+
+#shareCompleteModal .fa-check-circle {
+  animation: scaleUp 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  color: var(--success-color);
+  font-size: 4rem;
+  margin-bottom: var(--space-lg);
+}
+
+#shareCompleteModal .add-button {
+  margin-top: var(--space-lg);
+  width: auto;
+  min-width: 120px;
+}
+
+@keyframes scaleUp {
+  0% {
+    transform: scale(0);
+  }
+  70% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Email Share Modal */
+#emailShareModal .modal-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 400px;
+  text-align: center;
+}
+
+#emailShareInput {
+  width: 100%;
+  margin: var(--space-lg) 0;
+}
+
+#emailShareSendBtn {
+  width: 100%;
+  margin-bottom: var(--space-sm);
+}
+
+/* Progress Text */
+#progressText {
+  text-align: right;
+  font-size: 0.95rem;
+  margin-top: var(--space-sm);
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+/* Enhanced Responsive Design */
+@media (max-width: 857px) {
+  body {
+    flex-direction: column;
+  }
+  .sidebar {
+    display: none;
+  }
+  .header {
+    display: block;
+  }
+  .main-content {
+    padding: var(--space-lg);
+    padding-top: var(--space-lg);
+  }
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-md);
+  }
+  .form-main-row {
+    grid-template-columns: 1fr;
+  }
+  .form-details-row {
+    grid-template-columns: 1fr;
+    gap: var(--space-md);
+  }
+  .todo-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-lg);
+    padding: var(--space-lg);
+  }
+  .todo-actions {
+    align-self: flex-end;
+  }
+  .memo-textarea {
+    min-height: 220px;
+  }
+  .image-preview {
+    width: 140px;
+    height: 140px;
+  }
+  .date-navigation {
+    gap: var(--space-md);
+    flex-wrap: wrap;
+  }
+  .date-display {
+    font-size: 1.5rem;
+    padding: var(--space-md) var(--space-lg);
+  }
+  .card {
+    padding: var(--space-lg);
+  }
+  .stat-card {
+    padding: var(--space-lg);
+  }
+  .todo-text,
+  .todo-tag {
+    max-width: 120px;
+    font-size: 1rem;
+  }
+  .action-button {
+    width: 44px;
+    height: 44px;
+  }
+  .todo-checkbox {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+.search-container {
+  flex: 1;
+  max-width: 400px;
+  margin: 0 var(--space-md);
+}
+
+@media (max-width: 768px) {
+  .search-container {
+    display: none;
+  }
+  .todo-text,
+  .todo-tag {
+    max-width: 100px;
+    font-size: 0.95rem;
+  }
+  .stat-info p {
+    font-size: 2.25rem;
+  }
+  .date-display {
+    font-size: 1.25rem;
+    padding: var(--space-sm) var(--space-md);
+  }
+}
+
+/* Additional Apple-style Enhancements */
+.todo-item::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(0, 122, 255, 0.03), rgba(255, 45, 146, 0.03));
+  opacity: 0;
+  transition: var(--transition-normal);
+  pointer-events: none;
+  border-radius: var(--radius-3xl);
+}
+
+.todo-item:hover::after {
+  opacity: 1;
+}
+
+/* Enhanced Scrollbar Styling */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-secondary);
+  border-radius: var(--radius-full);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--primary-color);
+  border-radius: var(--radius-full);
+  border: 2px solid var(--bg-secondary);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--primary-dark);
+}
+
+/* Enhanced Selection Styling */
+::selection {
+  background: rgba(0, 122, 255, 0.2);
+  color: var(--text-primary);
+}
+
+/* Enhanced Focus Visible */
+*:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* Apple-style micro-interactions */
+.sidebar-button,
+.filter-button,
+.action-button,
+.date-nav-button {
+  position: relative;
+  overflow: hidden;
+}
+
+.sidebar-button::after,
+.filter-button::after,
+.action-button::after,
+.date-nav-button::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: width 0.3s, height 0.3s;
+}
+
+.sidebar-button:active::after,
+.filter-button:active::after,
+.action-button:active::after,
+.date-nav-button:active::after {
+  width: 200px;
+  height: 200px;
+}
+
+/* Enhanced glass effect for better Apple feel */
+@supports (backdrop-filter: blur(40px)) {
+  .sidebar,
+  .header,
+  .card,
+  .stat-card,
+  .memo-card,
+  .modal-content {
+    background: var(--bg-glass);
+    backdrop-filter: blur(40px) saturate(180%);
+    -webkit-backdrop-filter: blur(40px) saturate(180%);
+  }
+}
+
+/* New media query for very narrow screens (e.g., Galaxy S8 portrait) */
+@media (max-width: 480px) {
+  .main-content {
+    padding: var(--space-md); /* Even smaller padding for very narrow screens */
+  }
+
+  /* Calendar adjustments */
+  #calendar {
+    height: 400px; /* Further reduce height for very small screens */
+  }
+  .fc-header-toolbar {
+    padding: var(--space-sm); /* Reduce padding */
+    gap: var(--space-sm); /* Reduce gap */
+  }
+  .fc .fc-button-primary {
+    padding: var(--space-xs) var(--space-sm); /* More compact buttons */
+    font-size: 0.8rem; /* Smaller font size for buttons */
+  }
+  .fc-daygrid-day-number {
+    font-size: 0.8rem; /* Smaller day numbers */
+  }
+  .fc-col-header-cell-cushion {
+    font-size: 0.85rem; /* Smaller day names (Mon, Tue, etc.) */
+  }
+  .fc-toolbar-title {
+    font-size: 1.2rem; /* Smaller title for calendar header */
+  }
+
+  /* Todo Form adjustments */
+  .todo-input,
+  .todo-priority,
+  .todo-tag,
+  .todo-time {
+    padding: var(--space-md); /* Keep reasonable padding for touch */
+    font-size: 0.9rem; /* Slightly smaller font */
+  }
+  .add-button {
+    padding: var(--space-md); /* Slightly smaller padding */
+    font-size: 0.9rem; /* Slightly smaller font */
+  }
+
+  /* Todo Item adjustments */
+  .todo-item {
+    padding: var(--space-md); /* Reduce padding for todo items */
+    gap: var(--space-sm); /* Reduce gap */
+  }
+  .todo-checkbox {
+    width: 24px; /* Slightly smaller checkbox */
+    height: 24px;
+  }
+  .todo-text {
+    font-size: 1rem; /* Slightly smaller todo text */
+    max-width: 100%; /* Ensure it takes full width */
+    white-space: normal; /* Allow text to wrap */
+    word-break: break-word; /* Break long words */
+  }
+  .todo-tag {
+    font-size: 0.75rem; /* Smaller tag font */
+    padding: var(--space-xs); /* Smaller tag padding */
+  }
+  .action-button {
+    width: 36px; /* Smaller action buttons */
+    height: 36px;
+    font-size: 0.9rem;
+  }
+
+  /* Header buttons for very small screens */
+  .header-buttons .sidebar-button,
+  .header-buttons .user-profile {
+    min-width: 36px; /* Even smaller buttons */
+    height: 36px;
+    padding: var(--space-xs); /* More compact padding */
+  }
+  .header-buttons .user-avatar {
+    width: 28px; /* Even smaller avatar */
+    height: 28px;
+    font-size: 0.8rem;
+  }
+  .search-container {
+    margin: 0 var(--space-xs); /* Reduce margin around search */
+  }
+  .search-container .search-input {
+    padding: var(--space-xs) var(--space-xs) var(--space-xs) 2rem; /* Adjust search input padding */
+    font-size: 0.85rem;
+  }
+  .search-container .search-icon {
+    left: var(--space-xs); /* Adjust search icon position */
+    font-size: 0.8rem;
+  }
+}
+
+    </style>
+</head>
+<body class="dark">
+    <!-- 인증 대기 로딩 오버레이 -->
+    <div id="authLoadingOverlay" style="position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.7);z-index:9999;display:flex;align-items:center;justify-content:center;color:white;font-size:2rem;">
+        <span>로그인 상태 확인 중...</span>
+    </div>
+
+
+    <!-- Floating Orbs -->
+    <div class="floating-orbs">
+        <div class="orb"></div>
+        <div class="orb"></div>
+        <div class="orb"></div>
+    </div>
+
+    <!-- Enhanced Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h1>
+                <div class="logo-icon">
+                    <i class="fas fa-sparkles"></i>
+                </div>
+                Orbita
+            </h1>
+            <div class="user-profile" id="userProfile">
+                <div class="user-avatar" id="userAvatar"></div>
+                <div class="user-info">
+                    <div class="user-name" id="userName"></div>
+                    <div class="user-email" id="userEmail"></div>
+                </div>
+            </div>
+        </div>
+        <div class="sidebar-search">
+            <div class="search-input-wrapper">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" id="sidebarSearchInput" class="search-input" placeholder="할 일 검색...">
+                <button id="sidebarClearSearch" class="clear-search" style="display: none;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+        <div class="sidebar-buttons">
+            <button class="sidebar-button active" id="todayButton">
+                <i class="fas fa-calendar-day"></i> 오늘
+            </button>
+            <button class="sidebar-button" id="calendarButton">
+                <i class="fas fa-calendar-alt"></i> 캘린더
+            </button>
+            <button class="sidebar-button" id="memoButton">
+                <i class="fas fa-sticky-note"></i> 메모장
+            </button>
+            <button class="sidebar-button" id="themeToggle">
+                <i class="fas fa-moon"></i> 테마 전환
+            </button>
+            <button class="sidebar-button" id="logoutButton">
+                <i class="fas fa-sign-out-alt"></i> 로그아웃
+            </button>
+        </div>
+    </aside>
+
+    <!-- Enhanced Header for Mobile -->
+    <header class="header">
+        <div class="header-content">
+            <h1 class="header-title">Orbita</h1>
+            <div class="search-container">
+                <div class="search-input-wrapper">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" id="searchInput" class="search-input" placeholder="할 일 검색...">
+                    <button id="clearSearch" class="clear-search" style="display: none;">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="header-buttons">
+                <button class="sidebar-button" id="mobileTodayButton">
+                    <i class="fas fa-calendar-day"></i>
+                </button>
+                <button class="sidebar-button" id="mobileCalendarButton">
+                    <i class="fas fa-calendar-alt"></i>
+                </button>
+                <button class="sidebar-button" id="mobileMemoButton">
+                    <i class="fas fa-sticky-note"></i>
+                </button>
+                <button class="sidebar-button" id="mobileThemeToggle">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <div class="user-profile" id="mobileUserProfile">
+                    <div class="user-avatar" id="mobileUserAvatar"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Enhanced Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Enhanced Stats Dashboard -->
+            <div class="stats-grid">
+                <div class="stat-card total">
+                    <div class="stat-content">
+                        <div class="stat-info">
+                            <h3>전체 할 일</h3>
+                            <p id="totalTodos">0</p>
+                        </div>
+                        <div class="stat-icon total">
+                            <i class="fas fa-calendar"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card completed">
+                    <div class="stat-content">
+                        <div class="stat-info">
+                            <h3>완료</h3>
+                            <p id="completedTodos">0</p>
+                        </div>
+                        <div class="stat-icon completed">
+                            <i class="fas fa-check"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card pending">
+                    <div class="stat-content">
+                        <div class="stat-info">
+                            <h3>진행 중</h3>
+                            <p id="pendingTodos">0</p>
+                        </div>
+                        <div class="stat-icon pending">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search Section -->
+            <div class="card search-card">
+                <div class="search-header">
+                    <h3><i class="fas fa-search"></i> 할 일 검색</h3>
+                </div>
+                <div class="search-input-wrapper">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" id="mainSearchInput" class="search-input" placeholder="할 일 텍스트나 태그로 검색하세요...">
+                    <button id="mainClearSearch" class="clear-search" style="display: none;">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="search-stats" id="searchStats" style="display: none;">
+                    <span id="searchResultCount">0</span>개의 검색 결과
+                </div>
+            </div>
+
+            <!-- Todo Card -->
+            <div class="card" id="todoCard">
+                <!-- Enhanced Progress Section -->
+                <div class="progress-section">
+                    <div class="progress-header">
+                        <span class="progress-title">오늘의 진행률</span>
+                        <span class="progress-percentage" id="progressText">0%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Enhanced Date Navigation -->
+                <div class="date-navigation">
+                    <button class="date-nav-button" id="prevDate">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <span class="date-display" id="dateDisplay"></span>
+                    <button class="date-nav-button" id="nextDate">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+
+                <!-- Enhanced Todo Form -->
+                <form class="todo-form">
+                    <div class="form-main-row">
+                        <input type="text" class="todo-input" placeholder="새로운 할 일을 입력하세요..." required>
+                        <button type="submit" class="add-button">
+                            <i class="fas fa-plus"></i>
+                            추가
+                        </button>
+                    </div>
+                    <div class="form-details-row">
+                        <div class="form-group">
+                            <label class="form-label">우선순위</label>
+                            <select class="todo-priority">
+                                <option value="low">낮음</option>
+                                <option value="medium" selected>중간</option>
+                                <option value="high">높음</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">태그</label>
+                            <input type="text" class="todo-tag" placeholder="예: 업무, 개인">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">시간</label>
+                            <input type="time" class="todo-time">
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Enhanced Filters -->
+                <div class="filters">
+                    <button class="filter-button active" data-filter="all">
+                        <i class="fas fa-list"></i> 모두
+                    </button>
+                    <button class="filter-button" data-filter="active">
+                        <i class="fas fa-play"></i> 진행 중
+                    </button>
+                    <button class="filter-button" data-filter="completed">
+                        <i class="fas fa-check"></i> 완료
+                    </button>
+                </div>
+
+                <!-- Enhanced Todo List -->
+                <ul class="todo-list"></ul>
+            </div>
+
+            <!-- Calendar Card -->
+            <div class="card" id="calendarCard" style="display: none;">
+                <div id='calendar'></div>
+            </div>
+
+            <!-- Enhanced Memo Card -->
+            <div class="memo-card" id="memoCard" style="display: none;">
+                <div class="memo-header">
+                    <h2 class="memo-title">
+                        <i class="fas fa-sticky-note"></i>
+                        메모장
+                    </h2>
+                </div>
+                
+                <!-- Image Upload Section -->
+                <div class="image-upload">
+                    <label for="imageUpload" class="image-upload-label">
+                        <i class="fas fa-image"></i> 사진 업로드
+                    </label>
+                    <input type="file" id="imageUpload" class="image-upload-input" accept="image/*" multiple>
+                    <div class="upload-progress">
+                        <div class="upload-progress-bar"></div>
+                    </div>
+                    <div class="upload-status">업로드 중...</div>
+                </div>
+                
+                <div class="image-preview-container" id="imagePreviewContainer"></div>
+                
+                <textarea id="memoTextarea" class="memo-textarea" placeholder="여기에 메모를 작성하세요..."></textarea>
+                
+                <div class="memo-actions">
+                    <button id="clearMemoButton" class="memo-button clear">
+                        <i class="fas fa-trash"></i> 초기화
+                    </button>
+                    <button id="saveMemoButton" class="memo-button">
+                        <i class="fas fa-save"></i> 저장
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Enhanced Modals -->
+    <div id="userProfileModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>사용자 프로필</h2>
+            <p id="modalUserName"></p>
+            <p id="modalUserEmail"></p>
+            <button id="modalLogoutButton" class="profile-modal-logout">
+                <i class="fas fa-sign-out-alt"></i> 로그아웃
+            </button>
+        </div>
+    </div>
+
+    <div id="shareModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>할 일 공유</h2>
+            <div class="share-options">
+                <div class="share-option" id="nativeShare">
+                    <i class="fas fa-share-alt"></i>
+                    <div class="share-option-text">
+                        <h3>앱으로 공유하기</h3>
+                        <p>기기의 공유 기능을 사용하여 공유합니다</p>
+                    </div>
+                </div>
+                <div class="share-option" id="emailShare">
+                    <i class="fas fa-envelope"></i>
+                    <div class="share-option-text">
+                        <h3>이메일로 공유하기</h3>
+                        <p>이메일 주소로 할 일을 공유합니다</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="emailShareModal" class="modal">
+        <div class="modal-content">
+            <span class="close" id="closeEmailShareModal">&times;</span>
+            <h2>이메일로 공유</h2>
+            <input type="email" id="emailShareInput" placeholder="이메일 주소 입력" class="todo-input">
+            <button id="emailShareSendBtn" class="add-button">공유하기</button>
+        </div>
+    </div>
+
+    <div id="shareCompleteModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div style="text-align: center; padding: 20px;">
+                <i class="fas fa-check-circle" style="color: var(--success-color); font-size: 48px; margin-bottom: 15px;"></i>
+                <h2>공유가 완료되었습니다!</h2>
+                <p>선택하신 할 일이 성공적으로 공유되었습니다.</p>
+                <button class="add-button" onclick="document.getElementById('shareCompleteModal').style.display='none';">확인</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enhanced Toast -->
+    <div id="toast" class="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage"></span>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.10.2/main.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.10.2/locales-all.min.js"></script>
+    <script type="module">
+        // Firebase 설정
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, collection, getDocs, query, where, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-firestore.js";
+        import {
+          getStorage,
+          ref,
+          uploadBytes,
+          uploadBytesResumable,
+          getDownloadURL,
+          deleteObject
+        } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-storage.js";
+
+        const firebaseConfig = {
+          apiKey: "AIzaSyBfk2X_6fN4GXA5rMZMO6C-rtV4d22vDR8",
+          authDomain: "orbita-88aa5.firebaseapp.com",
+          projectId: "orbita-88aa5",
+          storageBucket: "orbita-88aa5.appspot.com",
+          messagingSenderId: "545407372590",
+          appId: "1:545407372590:web:046d5a8ee68e257a35bebf",
+          measurementId: "G-MFBX03WW67"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const storage = getStorage(app);
+
+        // 전역 변수들
+        let todos = [];
+        let selectedDate = new Date();
+        let currentFilter = 'all';
+        let calendar = null;
+        let memoImages = [];
+        let currentShareTodoId = null;
+        let searchQuery = '';
+        let isSearching = false;
+        let currentUser = null;
+        let notificationDB = null;
+
+        // IndexedDB 초기화 (오프라인 알림 저장용)
+        async function initNotificationDB() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open('OrbitaNotifications', 1);
+                
+                request.onerror = () => reject(request.error);
+                request.onsuccess = () => {
+                    notificationDB = request.result;
+                    resolve(notificationDB);
+                };
+                
+                request.onupgradeneeded = (event) => {
+                    const db = event.target.result;
+                    if (!db.objectStoreNames.contains('notifications')) {
+                        const store = db.createObjectStore('notifications', { keyPath: 'id' });
+                        store.createIndex('scheduledTime', 'scheduledTime', { unique: false });
+                        store.createIndex('userId', 'userId', { unique: false });
+                    }
+                };
+            });
+        }
+
+        // 알림 저장 (오프라인용)
+        async function saveNotificationToIndexedDB(notification) {
+            if (!notificationDB) return;
+            
+            const transaction = notificationDB.transaction(['notifications'], 'readwrite');
+            const store = transaction.objectStore('notifications');
+            await store.add(notification);
+        }
+
+        // 알림 삭제
+        async function removeNotificationFromIndexedDB(notificationId) {
+            if (!notificationDB) return;
+            
+            const transaction = notificationDB.transaction(['notifications'], 'readwrite');
+            const store = transaction.objectStore('notifications');
+            await store.delete(notificationId);
+        }
+
+        // Service Worker 등록
+        async function registerServiceWorker() {
+            if ('serviceWorker' in navigator) {
+                try {
+                    const registration = await navigator.serviceWorker.register('/sw.js');
+                    console.log('Service Worker 등록 성공:', registration);
+                    
+                    // Service Worker와 메시지 통신 설정
+                    navigator.serviceWorker.addEventListener('message', (event) => {
+                        if (event.data.type === 'NOTIFICATION_CLICKED') {
+                            // 알림 클릭 시 해당 할 일로 이동
+                            const todoId = event.data.todoId;
+                            focusOnTodo(todoId);
+                        }
+                    });
+                    
+                    return registration;
+                } catch (error) {
+                    console.error('Service Worker 등록 실패:', error);
+                }
+            }
+        }
+
+        // 할 일에 포커스
+        function focusOnTodo(todoId) {
+            const todoElement = document.querySelector(`[data-id="${todoId}"]`);
+            if (todoElement) {
+                todoElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                todoElement.style.animation = 'highlight 2s ease-in-out';
+            }
+        }
+
+        // 온라인/오프라인 상태 관리
+        function updateOnlineStatus() {
+            const offlineIndicator = document.getElementById('offlineIndicator');
+            if (navigator.onLine) {
+                offlineIndicator.classList.remove('show');
+            } else {
+                offlineIndicator.classList.add('show');
+            }
+        }
+
+        // DOM 요소들 - 안전한 선택자로 수정
+        const userProfile = document.getElementById('userProfile');
+        const mobileUserProfile = document.getElementById('mobileUserProfile');
+        const userAvatar = document.getElementById('userAvatar');
+        const mobileUserAvatar = document.getElementById('mobileUserAvatar');
+        const userName = document.getElementById('userName');
+        const userEmail = document.getElementById('userEmail');
+        const userProfileModal = document.getElementById('userProfileModal');
+        const modalUserName = document.getElementById('modalUserName');
+        const modalUserEmail = document.getElementById('modalUserEmail');
+        const closeModalButtons = document.querySelectorAll('.modal .close');
+        const logoutButton = document.getElementById('logoutButton');
+        const modalLogoutButton = document.getElementById('modalLogoutButton');
+        const todoCard = document.getElementById('todoCard');
+        const calendarCard = document.getElementById('calendarCard');
+        const memoCard = document.getElementById('memoCard');
+        const todayButton = document.getElementById('todayButton');
+        const calendarButton = document.getElementById('calendarButton');
+        const memoButton = document.getElementById('memoButton');
+        const mobileTodayButton = document.getElementById('mobileTodayButton');
+        const mobileCalendarButton = document.getElementById('mobileCalendarButton');
+        const mobileMemoButton = document.getElementById('mobileMemoButton');
+        const todoList = document.querySelector('.todo-list');
+        const todoForm = document.querySelector('.todo-form');
+        const todoInput = todoForm?.querySelector('.todo-input');
+        const todoPriority = todoForm?.querySelector('.todo-priority');
+        const todoTag = todoForm?.querySelector('.todo-tag');
+        const todoTime = todoForm?.querySelector('.todo-time');
+        const progressBar = document.querySelector('.progress');
+        const filterButtons = document.querySelectorAll('.filter-button');
+        const memoTextarea = document.getElementById('memoTextarea');
+        const saveMemoButton = document.getElementById('saveMemoButton');
+        const clearMemoButton = document.getElementById('clearMemoButton');
+        const imageUpload = document.getElementById('imageUpload');
+        const imagePreviewContainer = document.getElementById('imagePreviewContainer');
+        const uploadProgressEl = document.querySelector('.upload-progress');
+        const uploadProgressBarEl = document.querySelector('.upload-progress-bar');
+        const uploadStatusEl = document.querySelector('.upload-status');
+        const shareModal = document.getElementById('shareModal');
+        const emailShare = document.getElementById('emailShare');
+        const emailShareModal = document.getElementById('emailShareModal');
+        const closeEmailShareModal = document.getElementById('closeEmailShareModal');
+        const emailShareInput = document.getElementById('emailShareInput');
+        const emailShareSendBtn = document.getElementById('emailShareSendBtn');
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toastMessage');
+        const nativeShare = document.getElementById('nativeShare');
+        const themeToggle = document.getElementById('themeToggle');
+        const mobileThemeToggle = document.getElementById('mobileThemeToggle');
+        const prevDateBtn = document.getElementById('prevDate');
+        const nextDateBtn = document.getElementById('nextDate');
+        
+        // 통계 요소들 - 안전한 선택자로 수정
+        const totalTodosEl = document.getElementById('totalTodos');
+        const completedTodosEl = document.getElementById('completedTodos');
+        const pendingTodosEl = document.getElementById('pendingTodos');
+        const progressTextEl = document.getElementById('progressText');
+        
+        // 검색 관련 DOM 요소들
+        const searchInput = document.getElementById('searchInput');
+        const clearSearchBtn = document.getElementById('clearSearch');
+        const sidebarSearchInput = document.getElementById('sidebarSearchInput');
+        const sidebarClearSearch = document.getElementById('sidebarClearSearch');
+        const mainSearchInput = document.getElementById('mainSearchInput');
+        const mainClearSearch = document.getElementById('mainClearSearch');
+        const searchStats = document.getElementById('searchStats');
+        const searchResultCount = document.getElementById('searchResultCount');
+
+        // Toast 메시지 함수
+        function showToast(message) {
+            if (toastMessage) {
+                toastMessage.textContent = message;
+                toast?.classList.add('show');
+                setTimeout(() => {
+                    toast?.classList.remove('show');
+                }, 3000);
+            }
+        }
+
+        // 공유 완료 모달 표시 함수
+        function showShareCompleteModal() {
+            const shareCompleteModal = document.getElementById('shareCompleteModal');
+            if (shareCompleteModal) {
+                shareCompleteModal.style.display = 'block';
+                setTimeout(() => {
+                    shareCompleteModal.style.display = 'none';
+                }, 3000);
+            }
+        }
+
+        // 날짜 포맷 함수
+        function formatLocalDate(date) {
+            const yyyy = date.getFullYear();
+            const mm = String(date.getMonth() + 1).padStart(2, "0");
+            const dd = String(date.getDate()).padStart(2, "0");
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        function displayFormatLocalDate(date) {
+            const yyyy = date.getFullYear();
+            const mm = date.getMonth() + 1;
+            const dd = date.getDate();
+            return `${yyyy}년 ${mm}월 ${dd}일`;
+        }
+
+        // 통계 업데이트 함수 - null 체크 추가
+        function updateStats() {
+            try {
+                // 전체 할 일 통계 (모든 날짜)
+                const total = todos.length;
+                const completed = todos.filter(todo => todo.completed).length;
+                const pending = total - completed;
+
+                // 안전한 DOM 업데이트
+                if (totalTodosEl) totalTodosEl.textContent = total;
+                if (completedTodosEl) completedTodosEl.textContent = completed;
+                if (pendingTodosEl) pendingTodosEl.textContent = pending;
+
+                updateProgressBar();
+            } catch (error) {
+                console.error('통계 업데이트 실패:', error);
+            }
+        }
+
+        // 향상된 알림 권한 요청 및 Service Worker 알림 설정
+        async function requestNotificationPermission() {
+            try {
+                if (!('Notification' in window)) {
+                    showToast('이 브라우저는 알림을 지원하지 않습니다.');
+                    return false;
+                }
+
+                if (Notification.permission === 'granted') {
+                    return true;
+                }
+
+                if (Notification.permission === 'denied') {
+                    showToast('알림 권한이 거부되었습니다. 브라우저 설정에서 권한을 허용해주세요.');
+                    return false;
+                }
+
+                const permission = await Notification.requestPermission();
+                if (permission === 'granted') {
+                    showToast('알림 권한이 허용되었습니다. 오프라인에서도 알림이 작동합니다.');
+                    return true;
+                } else {
+                    showToast('알림 권한이 거부되었습니다.');
+                    return false;
+                }
+            } catch (error) {
+                console.error('알림 권한 요청 실패:', error);
+                return false;
+            }
+        }
+
+        // Service Worker를 통한 알림 스케줄링
+        async function scheduleNotificationWithServiceWorker(todo, notificationTime) {
+            if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+                const notificationData = {
+                    id: `todo_${todo.id}_${Date.now()}`,
+                    todoId: todo.id,
+                    title: '할 일 알림',
+                    body: `📅 ${todo.text}`,
+                    scheduledTime: notificationTime.getTime(),
+                    userId: currentUser?.uid,
+                    icon: '/favicon.ico',
+                    badge: '/favicon.ico',
+                    tag: `todo_${todo.id}`,
+                    requireInteraction: true,
+                    actions: [
+                        {
+                            action: 'complete',
+                            title: '완료',
+                            icon: '/icons/check.png'
+                        },
+                        {
+                            action: 'view',
+                            title: '보기',
+                            icon: '/icons/view.png'
+                        }
+                    ]
+                };
+
+                // IndexedDB에 알림 저장
+                await saveNotificationToIndexedDB(notificationData);
+
+                // Service Worker에 알림 스케줄링 요청
+                navigator.serviceWorker.controller.postMessage({
+                    type: 'SCHEDULE_NOTIFICATION',
+                    data: notificationData
+                });
+
+                console.log(`Service Worker 알림이 ${notificationTime.toLocaleString()}에 예약되었습니다.`);
+                return notificationData.id;
+            }
+            return null;
+        }
+
+        // 인증 상태 확인
+        onAuthStateChanged(auth, async (user) => {
+            const overlay = document.getElementById('authLoadingOverlay');
+            if (user) {
+                currentUser = user;
+                if (overlay) overlay.style.display = 'none';
+                try {
+                    const userRef = doc(db, "users", user.uid);
+                    const userDoc = await getDoc(userRef);
+                    const isSurveyCompleted = userDoc.exists() && (userDoc.data().isSurveyCompleted === true);
+                    if (!isSurveyCompleted) {
+                        window.location.href = 'info.html';
+                        return;
+                    }
+                    const displayName = user.displayName || "지정되지 않음";
+                    if (userName) userName.textContent = displayName;
+                    if (userEmail) userEmail.textContent = user.email;
+                    if (userAvatar) userAvatar.textContent = (displayName || user.email)[0].toUpperCase();
+                    if (mobileUserAvatar) mobileUserAvatar.textContent = (displayName || user.email)[0].toUpperCase();
+                    if (modalUserName) modalUserName.textContent = `이름: ${displayName}`;
+                    if (modalUserEmail) modalUserEmail.textContent = `이메일: ${user.email}`;
+                    await loadTodos(user.uid);
+                    await loadMemo(user.uid);
+                    updateStats();
+                    initializeCalendar();
+                } catch (err) {
+                    console.error('인증 후 초기화 오류:', err);
+                    showToast('사용자 정보를 불러오는 중 오류가 발생했습니다.');
+                }
+            } else {
+                if (overlay) overlay.style.display = 'none';
+                // 로그인하지 않은 경우 login.html로 이동
+                location.href = 'login.html';
+            }
+        });
+
+        // 프로필 모달 관련
+        function openUserProfileModal() {
+            if (userProfileModal) {
+                userProfileModal.style.display = "block";
+            }
+        }
+        
+        if (userProfile) userProfile.onclick = openUserProfileModal;
+        if (mobileUserProfile) mobileUserProfile.onclick = openUserProfileModal;
+
+        closeModalButtons.forEach(btn => {
+            btn.onclick = function() {
+                this.closest('.modal').style.display = 'none';
+            };
+        });
+
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+
+        function logout() {
+            signOut(auth).then(() => {
+                console.log('로그아웃 성공');
+                location.href = 'login.html';
+            }).catch((error) => {
+                console.error('로그아웃 실패:', error);
+            });
+        }
+        
+if (logoutButton) logoutButton.addEventListener('click', logout);
+if (modalLogoutButton) modalLogoutButton.addEventListener('click', logout);
+
+        // 할 일 추가 이벤트 (Service Worker 알림 포함)
+        if (todoForm) {
+            todoForm.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                if (!todoInput) return;
+                
+                const todoText = todoInput.value.trim();
+                const timeValue = todoTime?.value || '';
+                const tagValue = todoTag?.value.trim() || '';
+                const priorityValue = todoPriority?.value || 'medium';
+
+                if (!todoText) return;
+
+                let notificationId = null;
+
+                // 알림 설정이 있는 경우
+                if (timeValue) {
+                    const hasPermission = await requestNotificationPermission();
+                    if (!hasPermission) {
+                        if (!confirm('알림을 설정할 수 없습니다. 알림 없이 할 일을 추가하시겠습니까?')) {
+                            return;
+                        }
+                    } else {
+                        const now = new Date();
+                        const [hours, minutes] = timeValue.split(':');
+                        const notificationTime = new Date(selectedDate);
+                        notificationTime.setHours(parseInt(hours), parseInt(minutes), 0);
+
+                        if (notificationTime > now) {
+                            // 새로운 할 일 객체 생성 (임시)
+                            const tempTodo = {
+                                id: Date.now(),
+                                text: todoText,
+                                completed: false,
+                                priority: priorityValue,
+                                tag: tagValue,
+                                date: new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate()),
+                                time: new Date(`${formatLocalDate(selectedDate)}T${timeValue}`)
+                            };
+
+                            // Service Worker를 통한 알림 스케줄링
+                            notificationId = await scheduleNotificationWithServiceWorker(tempTodo, notificationTime);
+                        }
+                    }
+                }
+
+                // 새로운 할 일 생성
+                const newTodo = {
+                    id: Date.now(),
+                    text: todoText,
+                    completed: false,
+                    priority: priorityValue,
+                    tag: tagValue,
+                    date: new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate()),
+                    time: timeValue ? new Date(`${formatLocalDate(selectedDate)}T${timeValue}`) : null,
+                    notificationId: notificationId // 알림 ID 저장
+                };
+
+                todos.push(newTodo);
+                renderTodosByDate();
+                await saveTodos();
+                todoForm.reset();
+                showToast('할 일이 추가되었습니다!');
+            });
+        }
+
+        // 할 일 로드 함수
+        async function loadTodos(userId) {
+            try {
+                const userRef = doc(db, "users", userId);
+                const userDoc = await getDoc(userRef);
+                if (userDoc.exists() && userDoc.data().todos) {
+                    todos = userDoc.data().todos.map((todo) => {
+                        const [year, month, day] = todo.date.split("-");
+                        return {
+                            ...todo,
+                            date: new Date(Number(year), Number(month) - 1, Number(day)),
+                            time: todo.time ? new Date(`${todo.date}T${todo.time}`) : null,
+                        };
+                    });
+                } else {
+                    await setDoc(userRef, { todos: [] }, { merge: true });
+                    todos = [];
+                }
+                renderTodosByDate();
+                updateStats();
+                updateCalendar();
+            } catch (error) {
+                console.error('할 일 목록 불러오기 실패:', error);
+                showToast('할 일 목록을 불러오는데 실패했습니다.');
+            }
+        }
+
+        // 할 일 저장 함수
+        async function saveTodos() {
+            if (!currentUser) return;
+            try {
+                const userRef = doc(db, "users", currentUser.uid);
+                await setDoc(userRef, {
+                    todos: todos.map((todo) => ({
+                        ...todo,
+                        date: formatLocalDate(todo.date),
+                        time: todo.time ? todo.time.toTimeString().slice(0, 5) : null,
+                    })),
+                }, { merge: true });
+
+                updateProgressBar();
+                updateCalendar();
+                updateStats();
+            } catch (error) {
+                console.error('할 일 저장 실패:', error);
+                showToast('할 일을 저장하는데 실패했습니다.');
+            }
+        }
+
+        // 할 일 렌더링 함수
+        function renderTodosByDate() {
+            const dateDisplay = document.getElementById('dateDisplay');
+            if (dateDisplay) {
+                dateDisplay.textContent = displayFormatLocalDate(selectedDate);
+            }
+
+            let filteredTodos = todos.filter(todo => {
+                const todoDate = new Date(todo.date);
+                return (
+                    todoDate.getFullYear() === selectedDate.getFullYear() &&
+                    todoDate.getMonth() === selectedDate.getMonth() &&
+                    todoDate.getDate() === selectedDate.getDate()
+                );
+            });
+
+            if (isSearching && searchQuery.trim()) {
+                const lowerCaseQuery = searchQuery.toLowerCase();
+                filteredTodos = todos.filter(todo => {
+                    const textMatch = todo.text.toLowerCase().includes(lowerCaseQuery);
+                    const tagMatch = todo.tag && todo.tag.toLowerCase().includes(lowerCaseQuery);
+                    return textMatch || tagMatch;
+                });
+                if (searchResultCount) searchResultCount.textContent = filteredTodos.length;
+                if (searchStats) searchStats.style.display = 'block';
+            } else {
+                if (searchStats) searchStats.style.display = 'none';
+            }
+
+            const finalTodos = filterTodos(filteredTodos, currentFilter);
+
+            if (todoList) {
+                todoList.innerHTML = '';
+                if (finalTodos.length === 0) {
+                    const noTodoItem = document.createElement('li');
+                    noTodoItem.style.textAlign = 'center';
+                    noTodoItem.style.padding = '2rem';
+                    noTodoItem.style.color = 'var(--text-muted)';
+                    noTodoItem.textContent = isSearching ? '검색 결과가 없습니다.' : '오늘 할 일이 없습니다.';
+                    todoList.appendChild(noTodoItem);
+                }
+
+                finalTodos.forEach(todo => {
+                    const todoItem = document.createElement('li');
+                    todoItem.classList.add('todo-item');
+                    todoItem.classList.add(`priority-${todo.priority}`);
+                    if (todo.completed) todoItem.classList.add('completed');
+                    todoItem.dataset.id = todo.id;
+
+                    const highlightedText = isSearching ? todo.text.replace(
+                        new RegExp(`(${searchQuery})`, 'gi'),
+                        '<mark style="background: var(--primary-color); color: white; padding: 0.1rem 0.2rem; border-radius: 3px;">$1</mark>'
+                    ) : todo.text;
+
+                    const highlightedTag = todo.tag ? todo.tag.replace(
+                        new RegExp(`(${searchQuery})`, 'gi'),
+                        '<mark style="background: var(--primary-color); color: white; padding: 0.1rem 0.2rem; border-radius: 3px;">$1</mark>'
+                    ) : '';
+
+                    todoItem.innerHTML = `
+                        <input type="checkbox" class="todo-checkbox" ${todo.completed ? 'checked' : ''}>
+                        <div class="todo-content">
+                            <div class="todo-header">
+                                <span class="todo-text">${highlightedText}</span>
+                                <div class="todo-actions">
+                                    <button class="action-button share-button" aria-label="공유">
+                                        <i class="fas fa-share-alt"></i>
+                                    </button>
+                                    <button class="action-button delete-button" aria-label="삭제">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="todo-meta">
+                                <span class="todo-priority priority-${todo.priority}">
+                                    <i class="fas fa-flag"></i> ${todo.priority}
+                                </span>
+                                ${todo.tag ? `<span class="todo-tag"><i class="fas fa-tag"></i> ${highlightedTag}</span>` : ''}
+                                ${todo.date ? `<span class="todo-date"><i class="far fa-calendar"></i> ${displayFormatLocalDate(new Date(todo.date))}</span>` : ''}
+                                ${todo.time ? `<span class="todo-time"><i class="far fa-clock"></i> ${todo.time.toTimeString().slice(0, 5)}</span>` : ''}
+                            </div>
+                        </div>
+                    `;
+
+                    const checkbox = todoItem.querySelector('.todo-checkbox');
+                    checkbox.addEventListener('change', () => {
+                        todo.completed = checkbox.checked;
+                        todoItem.classList.toggle('completed');
+                        saveTodos();
+                    });
+
+                    const deleteButton = todoItem.querySelector('.delete-button');
+                    deleteButton.addEventListener('click', async () => {
+                        todoItem.classList.add('removing');
+                        
+                        // 알림이 있다면 취소
+                        if (todo.notificationId) {
+                            await removeNotificationFromIndexedDB(todo.notificationId);
+                            if (navigator.serviceWorker.controller) {
+                                navigator.serviceWorker.controller.postMessage({
+                                    type: 'CANCEL_NOTIFICATION',
+                                    notificationId: todo.notificationId
+                                });
+                            }
+                        }
+                        
+                        todoItem.addEventListener('animationend', () => {
+                            todos = todos.filter(t => t.id !== todo.id);
+                            saveTodos();
+                            renderTodosByDate();
+                        });
+                    });
+
+                    const shareBtn = todoItem.querySelector('.share-button');
+                    if (shareBtn) {
+                        shareBtn.addEventListener('click', () => {
+                            handleShare(todo);
+                        });
+                    }
+
+                    todoList.appendChild(todoItem);
+                });
+            }
+            updateProgressBar();
+            updateStats();
+            updateFilterButtonState();
+        }
+
+        // 필터 함수
+        function filterTodos(todos, filter) {
+            switch (filter) {
+                case 'active':
+                    return todos.filter(todo => !todo.completed);
+                case 'completed':
+                    return todos.filter(todo => todo.completed);
+                default:
+                    return todos;
+            }
+        }
+
+        // 필터 버튼 이벤트
+        filterButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                if (isSearching) {
+                    showToast('검색 중에는 필터를 사용할 수 없습니다. 검색을 먼저 지워주세요.');
+                    return;
+                }
+                filterButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                currentFilter = button.dataset.filter;
+                renderTodosByDate();
+            });
+        });
+
+        function updateFilterButtonState() {
+            filterButtons.forEach(button => {
+                if (isSearching) {
+                    button.classList.add('disabled');
+                } else {
+                    button.classList.remove('disabled');
+                }
+            });
+        }
+
+        // 프로그레스 바 업데이트 함수
+        function updateProgressBar() {
+            const filteredTodosByDate = todos.filter(todo => {
+                const todoDate = new Date(todo.date);
+                return (
+                    todoDate.getFullYear() === selectedDate.getFullYear() &&
+                    todoDate.getMonth() === selectedDate.getMonth() &&
+                    todoDate.getDate() === selectedDate.getDate()
+                );
+            });
+
+            const totalTodos = filteredTodosByDate.length;
+            const completedTodos = filteredTodosByDate.filter(todo => todo.completed).length;
+            const progress = totalTodos === 0 ? 0 : (completedTodos / totalTodos) * 100;
+            
+            if (progressBar) {
+                progressBar.style.width = `${progress}%`;
+            }
+
+            if (progressTextEl) {
+                progressTextEl.textContent = `완료도: ${completedTodos} / ${totalTodos} (${Math.round(progress)}%)`;
+            }
+        }
+
+        // 테마 토글
+        function toggleTheme() {
+            document.body.classList.toggle('dark');
+            localStorage.setItem('darkMode', document.body.classList.contains('dark'));
+            updateThemeIcon();
+        }
+
+        function updateThemeIcon() {
+            const isDark = document.body.classList.contains('dark');
+            const iconClass = isDark ? 'fas fa-sun' : 'fas fa-moon';
+            const text = isDark ? ' 라이트 모드' : ' 다크 모드';
+            if (themeToggle) themeToggle.innerHTML = `<i class="${iconClass}"></i> ${text}`;
+            if (mobileThemeToggle) mobileThemeToggle.innerHTML = `<i class="${iconClass}"></i>`;
+        }
+        
+        if (themeToggle) themeToggle.addEventListener('click', toggleTheme);
+        if (mobileThemeToggle) mobileThemeToggle.addEventListener('click', toggleTheme);
+        
+        // 초기 테마 설정
+        const isDarkMode = localStorage.getItem('darkMode') === 'true';
+        document.body.classList.toggle('dark', isDarkMode);
+        updateThemeIcon();
+
+        // 탭 전환 기능
+        function showTodoView() {
+            if (todoCard) todoCard.style.display = 'block';
+            if (calendarCard) calendarCard.style.display = 'none';
+            if (memoCard) memoCard.style.display = 'none';
+            document.querySelectorAll('.sidebar-button').forEach(btn => btn.classList.remove('active'));
+            if (todayButton) todayButton.classList.add('active');
+        }
+
+        function showCalendarView() {
+            if (todoCard) todoCard.style.display = 'none';
+            if (calendarCard) calendarCard.style.display = 'block';
+            if (memoCard) memoCard.style.display = 'none';
+            document.querySelectorAll('.sidebar-button').forEach(btn => btn.classList.remove('active'));
+            if (calendarButton) calendarButton.classList.add('active');
+
+            if (calendar) {
+                calendar.render();
+            } else {
+                initializeCalendar();
+            }
+        }
+
+        function showMemoView() {
+            if (todoCard) todoCard.style.display = 'none';
+            if (calendarCard) calendarCard.style.display = 'none';
+            if (memoCard) memoCard.style.display = 'block';
+            document.querySelectorAll('.sidebar-button').forEach(btn => btn.classList.remove('active'));
+            if (memoButton) memoButton.classList.add('active');
+        }
+        
+        if (todayButton) todayButton.addEventListener('click', showTodoView);
+        if (calendarButton) calendarButton.addEventListener('click', showCalendarView);
+        if (memoButton) memoButton.addEventListener('click', showMemoView);
+        if (mobileTodayButton) mobileTodayButton.addEventListener('click', showTodoView);
+        if (mobileCalendarButton) mobileCalendarButton.addEventListener('click', showCalendarView);
+        if (mobileMemoButton) mobileMemoButton.addEventListener('click', showMemoView);
+
+        // 캘린더 초기화 함수
+        function todoToEvent(todo) {
+            return {
+                id: todo.id.toString(),
+                title: todo.text,
+                start: todo.time || todo.date,
+                allDay: !todo.time,
+                backgroundColor: todo.completed ? "#30D158" : "#007AFF",
+                borderColor: todo.completed ? "#30D158" : "#007AFF",
+                textColor: "white",
+                extendedProps: {
+                    priority: todo.priority,
+                    tag: todo.tag,
+                    completed: todo.completed
+                }
+            };
+        }
+
+        function initializeCalendar() {
+            const calendarEl = document.getElementById("calendar");
+            if (!calendarEl || !window.FullCalendar) return;
+
+            if (calendar) {
+                calendar.destroy();
+            }
+
+            calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: "dayGridMonth",
+                locale: 'ko',
+                headerToolbar: {
+                    left: "prev,next today",
+                    center: "title",
+                    right: "dayGridMonth,timeGridWeek,timeGridDay",
+                },
+                editable: true,
+                selectable: true,
+                selectMirror: true,
+                dayMaxEvents: true,
+                weekends: true,
+                select: (info) => {
+                    const text = prompt("새로운 할 일을 입력하세요:");
+                    if (text) {
+                        const newTodo = {
+                            id: Date.now(),
+                            text: text,
+                            completed: false,
+                            priority: 'medium',
+                            tag: '',
+                            date: info.start,
+                            time: info.allDay ? null : info.start,
+                        };
+                        todos.push(newTodo);
+                        saveTodos();
+                        renderTodosByDate();
+                        calendar.addEvent(todoToEvent(newTodo));
+                    }
+                    calendar.unselect();
+                },
+                eventClick: (info) => {
+                    const todo = todos.find((t) => t.id === Number.parseInt(info.event.id));
+                    if (todo) {
+                        if (confirm(`"${todo.text}" 할 일을 완료 처리하시겠습니까?`)) {
+                            todo.completed = !todo.completed;
+                            saveTodos();
+                            updateCalendar();
+                        }
+                    }
+                },
+                eventDrop: (info) => {
+                    const todo = todos.find((t) => t.id === Number.parseInt(info.event.id));
+                    if (todo) {
+                        todo.date = info.event.start;
+                        todo.time = info.event.allDay ? null : info.event.start;
+                        saveTodos();
+                        renderTodosByDate();
+                    }
+                },
+                events: todos.map(todoToEvent),
+            });
+            calendar.render();
+        }
+
+        function updateCalendar() {
+            if (calendar) {
+                calendar.removeAllEvents();
+                const validEvents = todos.map(todoToEvent).filter(event => event !== null);
+                calendar.addEventSource(validEvents);
+                calendar.render();
+            }
+        }
+
+        // 날짜 네비게이션 이벤트
+        if (prevDateBtn) {
+            prevDateBtn.addEventListener('click', () => {
+                selectedDate.setDate(selectedDate.getDate() - 1);
+                renderTodosByDate();
+            });
+        }
+
+        if (nextDateBtn) {
+            nextDateBtn.addEventListener('click', () => {
+                selectedDate.setDate(selectedDate.getDate() + 1);
+                renderTodosByDate();
+            });
+        }
+
+        // 메모장 기능 구현
+        async function loadMemo(userId) {
+            try {
+                const userRef = doc(db, "users", userId);
+                const userDoc = await getDoc(userRef);
+
+                if (userDoc.exists() && userDoc.data().memoData) {
+                    if (memoTextarea) {
+                        memoTextarea.value = userDoc.data().memoData.memo || '';
+                    }
+
+                    const imageCollectionRef = collection(db, "users", userId, "memoImages");
+                    memoImages = [];
+
+                    if (userDoc.data().memoData.images) {
+                        for (const imgMeta of userDoc.data().memoData.images) {
+                            if (imgMeta.chunks > 0) {
+                                let base64Data = '';
+
+                                for (let i = 0; i < imgMeta.chunks; i++) {
+                                    const chunkDoc = await getDoc(doc(imageCollectionRef, `image_${imgMeta.timestamp}_chunk_${i}`));
+                                    if (chunkDoc.exists()) {
+                                        base64Data += chunkDoc.data().data;
+                                    }
+                                }
+
+                                memoImages.push({
+                                    name: imgMeta.name,
+                                    type: imgMeta.type,
+                                    timestamp: imgMeta.timestamp,
+                                    url: `data:${imgMeta.type};base64,${base64Data}`
+                                });
+                            }
+                        }
+                        renderImagePreviews();
+                    }
+                }
+            } catch (error) {
+                console.error('메모 불러오기 실패:', error);
+                showToast('메모를 불러오는데 실패했습니다.');
+            }
+        }
+
+        async function saveMemo() {
+            if (!currentUser) return;
+            try {
+                const userRef = doc(db, "users", currentUser.uid);
+                const imageCollectionRef = collection(db, "users", currentUser.uid, "memoImages");
+
+                const CHUNK_SIZE = 500000; // 500KB
+
+                // 기존 이미지 청크들 삭제
+                const existingChunks = await getDocs(imageCollectionRef);
+                for (const chunkDoc of existingChunks.docs) {
+                    await deleteDoc(chunkDoc.ref);
+                }
+
+                // 새 이미지들을 청크로 저장
+                for (const image of memoImages) {
+                    if (image.url.startsWith('data:')) {
+                        const base64Data = image.url.split(',')[1];
+                        const chunks = Math.ceil(base64Data.length / CHUNK_SIZE);
+
+                        for (let i = 0; i < chunks; i++) {
+                            const start = i * CHUNK_SIZE;
+                            const end = Math.min(start + CHUNK_SIZE, base64Data.length);
+                            const chunkData = base64Data.slice(start, end);
+
+                            const chunkDocRef = doc(imageCollectionRef, `image_${image.timestamp}_chunk_${i}`);
+                            await setDoc(chunkDocRef, { data: chunkData });
+                        }
+                    }
+                }
+
+                // 메모 메타데이터 저장
+                await setDoc(userRef, {
+                    memoData: {
+                        memo: memoTextarea?.value || '',
+                        images: memoImages.map(img => ({
+                            name: img.name,
+                            type: img.type,
+                            timestamp: img.timestamp,
+                            chunks: img.url.startsWith('data:') ? Math.ceil(img.url.split(',')[1].length / CHUNK_SIZE) : 0
+                        }))
+                    }
+                }, { merge: true });
+
+                showToast('메모가 저장되었습니다!');
+            } catch (error) {
+                console.error('메모 저장 실패:', error);
+                showToast('메모를 저장하는데 실패했습니다.');
+            }
+        }
+        
+        if (saveMemoButton) saveMemoButton.addEventListener('click', saveMemo);
+
+        if (clearMemoButton) {
+            clearMemoButton.addEventListener('click', async () => {
+                if (confirm('메모를 초기화하시겠습니까? 업로드된 이미지도 모두 삭제됩니다.')) {
+                    try {
+                        if (currentUser && memoImages.length > 0) {
+                            // Firestore 청크들 삭제
+                            const imageCollectionRef = collection(db, "users", currentUser.uid, "memoImages");
+                            const existingChunks = await getDocs(imageCollectionRef);
+                            for (const chunkDoc of existingChunks.docs) {
+                                await deleteDoc(chunkDoc.ref);
+                            }
+                        }
+
+                        if (memoTextarea) memoTextarea.value = '';
+                        memoImages = [];
+                        if (imagePreviewContainer) imagePreviewContainer.innerHTML = '';
+                        await saveMemo();
+                        showToast('메모가 초기화되었습니다!');
+                    } catch (error) {
+                        console.error('메모 초기화 실패:', error);
+                        showToast('메모 초기화에 실패했습니다.');
+                    }
+                }
+            });
+        }
+
+        // Base64 변환 함수
+        function convertToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = (error) => reject(error);
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // 이미지 압축 함수
+        function compressImage(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.crossOrigin = "anonymous";
+                    img.onload = () => {
+                        const maxWidth = 800;
+                        const maxHeight = 800;
+
+                        let width = img.width;
+                        let height = img.height;
+
+                        if (width > height) {
+                            if (width > maxWidth) {
+                                height = Math.round((height * maxWidth) / width);
+                                width = maxWidth;
+                            }
+                        } else {
+                            if (height > maxHeight) {
+                                width = Math.round((width * maxHeight) / height);
+                                height = maxHeight;
+                            }
+                        }
+
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+
+                        canvas.toBlob((blob) => {
+                            resolve(blob);
+                        }, file.type, 0.6);
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // 이미지 업로드 이벤트
+        if (imageUpload) {
+            imageUpload.addEventListener('change', async (e) => {
+                const files = e.target.files;
+                if (!files || files.length === 0) return;
+
+                if (!currentUser) {
+                    showToast('로그인이 필요합니다.');
+                    return;
+                }
+
+                if (uploadStatusEl) uploadStatusEl.style.display = 'block';
+                if (uploadProgressEl) uploadProgressEl.style.display = 'block';
+                if (uploadProgressBarEl) uploadProgressBarEl.style.width = '0%';
+
+                let uploadedCount = 0;
+                for (const file of Array.from(files)) {
+                    try {
+                        const compressedBlob = await compressImage(file);
+                        const base64Image = await convertToBase64(compressedBlob);
+
+                        if (base64Image.length > 2000000) { // 약 1.5MB (Base64 인코딩 후)
+                            throw new Error('이미지 크기가 너무 큽니다 (1.5MB 이하만 가능)');
+                        }
+
+                        memoImages.push({
+                            name: file.name,
+                            type: file.type,
+                            url: base64Image,
+                            timestamp: Date.now()
+                        });
+
+                        uploadedCount++;
+                        if (uploadProgressBarEl) {
+                            uploadProgressBarEl.style.width = `${(uploadedCount / files.length) * 100}%`;
+                        }
+                    } catch (error) {
+                        console.error('이미지 처리 실패:', error);
+                        showToast(`${file.name} 처리 실패: ${error.message}`);
+                    }
+                }
+
+                renderImagePreviews();
+                if (uploadStatusEl) uploadStatusEl.style.display = 'none';
+                if (uploadProgressEl) uploadProgressEl.style.display = 'none';
+                e.target.value = ''; // Clear input
+            });
+        }
+
+        function renderImagePreviews() {
+            if (!imagePreviewContainer) return;
+            imagePreviewContainer.innerHTML = '';
+            if (memoImages.length === 0) return;
+
+            memoImages.forEach((image, index) => {
+                const previewDiv = document.createElement('div');
+                previewDiv.className = 'image-preview';
+
+                const img = document.createElement('img');
+                img.alt = '메모 이미지';
+                img.src = image.url;
+
+                const deleteButton = document.createElement('button');
+                deleteButton.className = 'image-delete';
+                deleteButton.innerHTML = '<i class="fas fa-times"></i>';
+                deleteButton.addEventListener('click', () => deleteImage(index));
+
+                previewDiv.appendChild(img);
+                previewDiv.appendChild(deleteButton);
+                imagePreviewContainer.appendChild(previewDiv);
+            });
+        }
+
+        async function deleteImage(index) {
+            if (confirm('이미지를 삭제하시겠습니까?')) {
+                memoImages.splice(index, 1);
+                renderImagePreviews();
+                await saveMemo();
+            }
+        }
+
+            const token = Array.from(crypto.getRandomValues(new Uint8Array(32))).map(b => b.toString(16).padStart(2, '0')).join('');
+        async function shareTodoWithToken(todoId) {
+            if (!currentUser) throw new Error('로그인 필요');
+
+            const token = Array.from(crypto.getRandomValues(new Uint8Array(32))).map(b => b.toString(16).padStart(2, '0')).join('');
+            const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+            const todo = todos.find(t => t.id === todoId);
+            if (!todo) throw new Error('할 일 없음');
+
+            const sharedTokenRef = doc(db, "users", currentUser.uid, "todos", todo.id.toString(), "sharedTokens", token);
+            await setDoc(sharedTokenRef, {
+                todo: {
+                    ...todo,
+                    date: todo.date ? (todo.date instanceof Date ? todo.date.toISOString().slice(0,10) : todo.date) : null,
+                    time: todo.time ? (todo.time instanceof Date ? todo.time.toTimeString().slice(0,5) : todo.time) : null
+                },
+                createdAt: new Date(),
+                expiresAt
+            });
+            return token;
+        }
+
+        // 공유 기능
+        function handleShare(todo) {
+            if (!todo || typeof todo !== 'object') {
+                console.error('유효하지 않은 할 일 객체입니다:', todo);
+                showToast('공유할 수 없는 할 일입니다');
+                return;
+            }
+            currentShareTodoId = todo.id;
+            if (shareModal) shareModal.style.display = 'block';
+        }
+
+        if (nativeShare) {
+            nativeShare.onclick = async () => {
+                const todo = todos.find(t => t.id === currentShareTodoId);
+                if (!todo) {
+                    showToast('공유할 할 일을 찾을 수 없습니다');
+                    return;
+                }
+                try {
+                    const token = await shareTodoWithToken(todo.id);
+                    const shareUrl = `${window.location.origin}/shared.html?token=${token}&uid=${currentUser.uid}&todoId=${todo.id}`;
+
+                    if (navigator.share) {
+                        await navigator.share({
+                            title: '할 일 공유',
+                            text: todo.text,
+                            url: shareUrl
+                        });
+                        if (shareModal) shareModal.style.display = 'none';
+                        showShareCompleteModal();
+                    } else {
+                        navigator.clipboard.writeText(shareUrl);
+                        showToast('링크가 복사되었습니다!');
+                        if (shareModal) shareModal.style.display = 'none';
+                        showShareCompleteModal();
+                    }
+                } catch (err) {
+                    console.error('공유 실패:', err);
+                    showToast('공유에 실패했습니다');
+                }
+            };
+        }
+
+        if (emailShare) {
+            emailShare.onclick = () => {
+                const todo = todos.find(t => t.id === currentShareTodoId);
+                if (!todo) {
+                    showToast('공유할 할 일을 찾을 수 없습니다');
+                    return;
+                }
+
+                const dateStr = todo.date ? `${todo.date.getFullYear()}년 ${todo.date.getMonth() + 1}월 ${todo.date.getDate()}일` : '';
+                const timeStr = todo.time ? todo.time instanceof Date ? todo.time.toTimeString().slice(0, 5) : todo.time.slice(0, 5) : '';
+                const shareText = `📝 할 일: ${todo.text}
+🚩 우선순위: ${todo.priority}
+${todo.tag ? `🏷️ 태그: ${todo.tag}
+` : ''}${dateStr ? `📅 날짜: ${dateStr}
+` : ''}${timeStr ? `⏰ 시간: ${timeStr}` : ''}`.trim();
+
+                if (shareModal) shareModal.style.display = 'none';
+                if (navigator.share) {
+                    navigator.share({
+                        title: '할 일 공유',
+                        text: shareText
+                    }).catch(() => {
+                        showTextShareModal(shareText);
+                    });
+                } else {
+                    showTextShareModal(shareText);
+                }
+            };
+        }
+
+        function showTextShareModal(shareText) {
+            if (emailShareModal) emailShareModal.style.display = 'block';
+            if (emailShareInput) emailShareInput.value = '';
+            if (emailShareSendBtn) {
+                emailShareSendBtn.onclick = function() {
+                    const targetEmail = emailShareInput.value.trim();
+                    if (!targetEmail) {
+                        showToast('이메일 또는 전화번호를 입력하세요');
+                        return;
+                    }
+
+                    if (/^\d{8,}$/.test(targetEmail.replace(/\D/g, ''))) {
+                        window.location.href = `sms:${targetEmail}?body=${encodeURIComponent(shareText)}`;
+                    } else {
+                        const mailSubject = encodeURIComponent('Orbita 할 일 공유');
+                        const mailBody = encodeURIComponent(shareText);
+                        window.location.href = `mailto:${targetEmail}?subject=${mailSubject}&body=${mailBody}`;
+                    }
+                    if (emailShareModal) emailShareModal.style.display = 'none';
+                };
+            }
+        }
+
+        // 검색 기능 구현
+        function searchTodos(query) {
+            if (!query.trim()) {
+                isSearching = false;
+                if (searchStats) searchStats.style.display = 'none';
+                renderTodosByDate();
+                updateFilterButtonState();
+                return;
+            }
+            isSearching = true;
+            searchQuery = query.toLowerCase();
+            renderTodosByDate();
+        }
+
+        // 검색 입력 동기화 함수
+        function syncSearchInputs(value, excludeElement) {
+            if (sidebarSearchInput && sidebarSearchInput !== excludeElement) {
+                sidebarSearchInput.value = value;
+            }
+            if (mainSearchInput && mainSearchInput !== excludeElement) {
+                mainSearchInput.value = value;
+            }
+            if (searchInput && searchInput !== excludeElement) {
+                searchInput.value = value;
+            }
+
+            // Clear 버튼 표시/숨김
+            const showClear = value.trim().length > 0;
+            if (sidebarClearSearch) sidebarClearSearch.style.display = showClear ? 'block' : 'none';
+            if (mainClearSearch) mainClearSearch.style.display = showClear ? 'block' : 'none';
+            if (clearSearchBtn) clearSearchBtn.style.display = showClear ? 'block' : 'none';
+        }
+
+        // 검색 초기화 함수
+        function clearSearch() {
+            syncSearchInputs('');
+            isSearching = false;
+            if (searchStats) searchStats.style.display = 'none';
+            renderTodosByDate();
+            updateFilterButtonState();
+        }
+
+        // 검색 이벤트 리스너들
+        if (sidebarSearchInput) {
+            sidebarSearchInput.addEventListener('input', (e) => {
+                const query = e.target.value;
+                syncSearchInputs(query, sidebarSearchInput);
+                searchTodos(query);
+            });
+        }
+
+        if (sidebarClearSearch) {
+            sidebarClearSearch.addEventListener('click', clearSearch);
+        }
+
+        if (mainSearchInput) {
+            mainSearchInput.addEventListener('input', (e) => {
+                const query = e.target.value;
+                syncSearchInputs(query, mainSearchInput);
+                searchTodos(query);
+            });
+        }
+
+        if (mainClearSearch) {
+            mainClearSearch.addEventListener('click', clearSearch);
+        }
+
+        if (searchInput) {
+            searchInput.addEventListener('input', (e) => {
+                const query = e.target.value;
+                syncSearchInputs(query, searchInput);
+                searchTodos(query);
+            });
+        }
+
+        if (clearSearchBtn) {
+            clearSearchBtn.addEventListener('click', clearSearch);
+        }
+
+        // 초기화 함수
+        async function initialize() {
+            try {
+                // IndexedDB 초기화
+                await initNotificationDB();
+                
+                // Service Worker 등록
+                await registerServiceWorker();
+                
+                // 온라인/오프라인 상태 감지
+                window.addEventListener('online', updateOnlineStatus);
+                window.addEventListener('offline', updateOnlineStatus);
+                updateOnlineStatus();
+                
+                // 초기 렌더링
+                renderTodosByDate();
+                updateStats();
+                
+                console.log('Orbita 앱이 성공적으로 초기화되었습니다.');
+            } catch (error) {
+                console.error('앱 초기화 실패:', error);
+                showToast('앱 초기화에 실패했습니다. 페이지를 새로고침해주세요.');
+            }
+        }
+
+        // 앱 초기화
+        initialize();
+    </script>
+</body>
+</html>

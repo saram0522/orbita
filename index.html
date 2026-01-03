@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orbita - 스마트한 할 일 관리</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            /* Modern Color Palette */
+            --primary-color: #007AFF;
+            --primary-dark: #0056CC;
+            --primary-light: #66B3FF;
+            --secondary-color: #FF2D92;
+            --accent-color: #00C7BE;
+            --success-color: #30D158;
+            --warning-color: #FF9F0A;
+            --danger-color: #FF453A;
+            
+            /* Neutral Colors */
+            --text-primary: #1D1D1F;
+            --text-secondary: #6E6E73;
+            --text-muted: #8E8E93;
+            --text-white: #FFFFFF;
+            
+            /* Background Colors */
+            --bg-primary: #F2F2F7;
+            --bg-secondary: #FFFFFF;
+            --bg-card: rgba(255, 255, 255, 0.8);
+            --bg-glass: rgba(255, 255, 255, 0.72);
+            --bg-glass-strong: rgba(255, 255, 255, 0.85);
+            --bg-overlay: rgba(0, 0, 0, 0.4);
+            
+            /* Border & Shadow */
+            --border-color: rgba(0, 0, 0, 0.04);
+            --border-light: rgba(255, 255, 255, 0.18);
+            --shadow-glass-sm: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.08);
+            --shadow-glass-md: 0 4px 12px rgba(0, 0, 0, 0.15), 0 2px 4px rgba(0, 0, 0, 0.08);
+            --shadow-glass-lg: 0 8px 25px rgba(0, 0, 0, 0.15), 0 3px 10px rgba(0, 0, 0, 0.08);
+            --shadow-glass-xl: 0 20px 40px rgba(0, 0, 0, 0.1), 0 8px 16px rgba(0, 0, 0, 0.06);
+            
+            /* Gradients */
+            --gradient-primary: linear-gradient(135deg, #007AFF 0%, #5856D6 100%);
+            --gradient-secondary: linear-gradient(135deg, #FF2D92 0%, #FF6B35 100%);
+            --gradient-success: linear-gradient(135deg, #30D158 0%, #00C7BE 100%);
+            --gradient-warning: linear-gradient(135deg, #FF9F0A 0%, #FF6B35 100%);
+            --gradient-danger: linear-gradient(135deg, #FF453A 0%, #FF2D92 100%);
+            --gradient-glass: linear-gradient(135deg, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0.1) 100%);
+            
+            /* Spacing */
+            --space-xs: 0.25rem;
+            --space-sm: 0.5rem;
+            --space-md: 1rem;
+            --space-lg: 1.5rem;
+            --space-xl: 2rem;
+            --space-2xl: 3rem;
+            --space-3xl: 4rem;
+            --space-4xl: 5rem;
+            
+            /* Border Radius */
+            --radius-xs: 0.25rem;
+            --radius-sm: 0.5rem;
+            --radius-md: 0.75rem;
+            --radius-lg: 1rem;
+            --radius-xl: 1.25rem;
+            --radius-2xl: 1.5rem;
+            --radius-3xl: 2rem;
+            --radius-full: 9999px;
+            
+            /* Transitions */
+            --transition-fast: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            --transition-normal: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            --transition-slow: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .dark {
+            --text-primary: #F2F2F7;
+            --text-secondary: #AEAEB2;
+            --text-muted: #8E8E93;
+            --bg-primary: #000000;
+            --bg-secondary: #1C1C1E;
+            --bg-card: rgba(28, 28, 30, 0.8);
+            --bg-glass: rgba(28, 28, 30, 0.72);
+            --bg-glass-strong: rgba(28, 28, 30, 0.85);
+            --border-color: rgba(255, 255, 255, 0.04);
+            --border-light: rgba(255, 255, 255, 0.18);
+            --shadow-glass-sm: 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);
+            --shadow-glass-md: 0 4px 12px rgba(0, 0, 0, 0.4), 0 2px 4px rgba(0, 0, 0, 0.3);
+            --shadow-glass-lg: 0 8px 25px rgba(0, 0, 0, 0.5), 0 3px 10px rgba(0, 0, 0, 0.3);
+            --shadow-glass-xl: 0 20px 40px rgba(0, 0, 0, 0.6), 0 8px 16px rgba(0, 0, 0, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: var(--transition-slow);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Enhanced Animated Background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(0, 122, 255, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 45, 146, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(0, 199, 190, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 60% 70%, rgba(88, 86, 214, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+            animation: backgroundShift 25s ease-in-out infinite;
+        }
+
+        @keyframes backgroundShift {
+            0%, 100% { 
+                opacity: 1;
+                transform: scale(1) rotate(0deg);
+            }
+            50% { 
+                opacity: 0.8;
+                transform: scale(1.05) rotate(1deg);
+            }
+        }
+
+        /* Floating Orbs */
+        .floating-orbs {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            background: linear-gradient(45deg, rgba(0, 122, 255, 0.08), rgba(255, 45, 146, 0.08));
+            backdrop-filter: blur(2px);
+            animation: float 20s infinite ease-in-out;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .orb:nth-child(1) {
+            width: 300px;
+            height: 300px;
+            top: 5%;
+            left: 5%;
+            animation-delay: 0s;
+        }
+
+        .orb:nth-child(2) {
+            width: 200px;
+            height: 200px;
+            top: 60%;
+            right: 10%;
+            animation-delay: -7s;
+        }
+
+        .orb:nth-child(3) {
+            width: 150px;
+            height: 150px;
+            bottom: 15%;
+            left: 50%;
+            animation-delay: -14s;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px) rotate(0deg) scale(1);
+                opacity: 0.4;
+            }
+            33% {
+                transform: translateY(-20px) rotate(120deg) scale(1.05);
+                opacity: 0.6;
+            }
+            66% {
+                transform: translateY(10px) rotate(240deg) scale(0.95);
+                opacity: 0.5;
+            }
+        }
+
+        /* Header */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg-glass);
+            backdrop-filter: blur(40px) saturate(180%);
+            -webkit-backdrop-filter: blur(40px) saturate(180%);
+            border-bottom: 1px solid var(--border-light);
+            z-index: 1000;
+            box-shadow: var(--shadow-glass-lg);
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--space-lg) var(--space-xl);
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 1.875rem;
+            font-weight: 800;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            letter-spacing: -0.02em;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--gradient-primary);
+            border-radius: var(--radius-xl);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            box-shadow: var(--shadow-glass-md);
+            position: relative;
+            backdrop-filter: blur(20px);
+        }
+
+        .logo-icon::after {
+            content: '';
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            width: 10px;
+            height: 10px;
+            background: linear-gradient(135deg, #FF9F0A, #FF6B35);
+            border-radius: 50%;
+            animation: pulse 2.5s infinite;
+            box-shadow: 0 0 8px rgba(255, 159, 10, 0.5);
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.3);
+                opacity: 0.7;
+            }
+        }
+
+        .nav-buttons {
+            display: flex;
+            align-items: center;
+            gap: var(--space-lg);
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: var(--space-md);
+            align-items: center;
+        }
+
+        .auth-button {
+            background: var(--bg-glass-strong);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            color: var(--text-primary);
+            border: 1px solid var(--border-light);
+            padding: var(--space-md) var(--space-lg);
+            border-radius: var(--radius-full);
+            cursor: pointer;
+            transition: var(--transition-normal);
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            box-shadow: var(--shadow-glass-sm);
+            font-family: inherit;
+        }
+
+        .auth-button:hover {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: var(--shadow-glass-lg), 0 10px 25px rgba(0, 122, 255, 0.3);
+        }
+
+        .auth-button.logout {
+            background: var(--gradient-danger);
+            color: white;
+            border-color: transparent;
+        }
+
+        .auth-button.logout:hover {
+            background: var(--gradient-secondary);
+            box-shadow: var(--shadow-glass-lg), 0 10px 25px rgba(255, 45, 146, 0.3);
+        }
+
+        #userEmailDisplay {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            padding: var(--space-sm) var(--space-md);
+            background: var(--bg-glass-strong);
+            border-radius: var(--radius-full);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-light);
+            box-shadow: var(--shadow-glass-sm);
+        }
+
+        .theme-toggle {
+            background: var(--bg-glass-strong);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-light);
+            color: var(--text-primary);
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: var(--transition-normal);
+            padding: var(--space-md);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-glass-sm);
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .theme-toggle:hover {
+            transform: translateY(-3px) rotate(15deg) scale(1.1);
+            box-shadow: var(--shadow-glass-md);
+            background: var(--bg-secondary);
+        }
+
+        /* Hamburger Menu */
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            justify-content: space-around;
+            width: 2rem;
+            height: 2rem;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            z-index: 10;
+        }
+
+        .hamburger span {
+            width: 2rem;
+            height: 0.25rem;
+            background: var(--text-primary);
+            border-radius: var(--radius-full);
+            transition: var(--transition-normal);
+            position: relative;
+            transform-origin: 1px;
+        }
+
+        /* Main Content */
+        main {
+            padding-top: 100px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 var(--space-xl);
+            width: 100%;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: var(--space-4xl) 0;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 80vh;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 4rem;
+            font-weight: 800;
+            margin-bottom: var(--space-xl);
+            background: linear-gradient(135deg, #007AFF, #5856D6, #FF2D92);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 1s forwards;
+        }
+
+        .hero p {
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            margin-bottom: var(--space-2xl);
+            font-weight: 500;
+            line-height: 1.5;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 1s 0.3s forwards;
+        }
+
+        .cta-button {
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            padding: var(--space-lg) var(--space-2xl);
+            font-size: 1.2rem;
+            border-radius: var(--radius-2xl);
+            cursor: pointer;
+            transition: var(--transition-normal);
+            font-weight: 700;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-sm);
+            box-shadow: var(--shadow-glass-lg);
+            backdrop-filter: blur(20px);
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 1s 0.6s forwards;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: var(--shadow-glass-xl), 0 20px 40px rgba(0, 122, 255, 0.4);
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Stats Section */
+        .stats-section {
+            padding: var(--space-4xl) 0;
+            background: var(--bg-glass);
+            backdrop-filter: blur(40px) saturate(180%);
+            -webkit-backdrop-filter: blur(40px) saturate(180%);
+            border-top: 1px solid var(--border-light);
+            border-bottom: 1px solid var(--border-light);
+            margin: var(--space-4xl) 0;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--space-2xl);
+            text-align: center;
+        }
+
+        .stat-item {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 800;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: var(--space-sm);
+            letter-spacing: -0.02em;
+        }
+
+        .stat-label {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        /* Features Section */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: var(--space-xl);
+            padding: var(--space-4xl) 0;
+            margin-top: var(--space-2xl);
+        }
+
+        .feature-card {
+            background: var(--bg-glass);
+            backdrop-filter: blur(40px) saturate(180%);
+            -webkit-backdrop-filter: blur(40px) saturate(180%);
+            border-radius: var(--radius-3xl);
+            padding: var(--space-2xl);
+            text-align: center;
+            box-shadow: var(--shadow-glass-xl);
+            transition: var(--transition-normal);
+            border: 1px solid var(--border-light);
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(0, 122, 255, 0.03), rgba(255, 45, 146, 0.03));
+            opacity: 0;
+            transition: var(--transition-normal);
+            pointer-events: none;
+            border-radius: var(--radius-3xl);
+        }
+
+        .feature-card:hover::before {
+            opacity: 1;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: var(--shadow-glass-xl), 0 25px 50px rgba(0, 122, 255, 0.15);
+        }
+
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--gradient-primary);
+            border-radius: var(--radius-2xl);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            margin: 0 auto var(--space-lg);
+            box-shadow: var(--shadow-glass-lg);
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .feature-card h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: var(--space-md);
+            color: var(--text-primary);
+        }
+
+        .feature-card p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            font-size: 1rem;
+        }
+
+        /* How It Works Section */
+        .how-it-works {
+            padding: var(--space-4xl) 0;
+            background: var(--bg-glass);
+            backdrop-filter: blur(40px) saturate(180%);
+            -webkit-backdrop-filter: blur(40px) saturate(180%);
+            border-top: 1px solid var(--border-light);
+            border-bottom: 1px solid var(--border-light);
+            margin: var(--space-4xl) 0;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: var(--space-3xl);
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.02em;
+        }
+
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: var(--space-2xl);
+        }
+
+        .step-card {
+            background: var(--bg-secondary);
+            border-radius: var(--radius-3xl);
+            padding: var(--space-2xl);
+            text-align: center;
+            box-shadow: var(--shadow-glass-lg);
+            border: 1px solid var(--border-light);
+            position: relative;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: var(--transition-normal);
+        }
+
+        .step-card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--shadow-glass-xl);
+        }
+
+        .step-number {
+            width: 60px;
+            height: 60px;
+            background: var(--gradient-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: white;
+            margin: 0 auto var(--space-lg);
+            box-shadow: var(--shadow-glass-md);
+        }
+
+        .step-card h3 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: var(--space-md);
+            color: var(--text-primary);
+        }
+
+        .step-card p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Testimonials Section */
+        .testimonials {
+            padding: var(--space-4xl) 0;
+        }
+
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: var(--space-2xl);
+        }
+
+        .testimonial-card {
+            background: var(--bg-glass);
+            backdrop-filter: blur(40px) saturate(180%);
+            -webkit-backdrop-filter: blur(40px) saturate(180%);
+            border-radius: var(--radius-3xl);
+            padding: var(--space-2xl);
+            box-shadow: var(--shadow-glass-lg);
+            border: 1px solid var(--border-light);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: var(--transition-normal);
+        }
+
+        .testimonial-card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--shadow-glass-xl);
+        }
+
+        .testimonial-text {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: var(--text-primary);
+            margin-bottom: var(--space-xl);
+            font-style: italic;
+        }
+
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+        }
+
+        .author-avatar {
+            width: 50px;
+            height: 50px;
+            background: var(--gradient-secondary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .author-info h4 {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: var(--space-xs);
+        }
+
+        .author-info p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        /* FAQ Section */
+        .faq {
+            padding: var(--space-4xl) 0;
+            background: var(--bg-glass);
+            backdrop-filter: blur(40px) saturate(180%);
+            -webkit-backdrop-filter: blur(40px) saturate(180%);
+            border-top: 1px solid var(--border-light);
+            border-bottom: 1px solid var(--border-light);
+            margin: var(--space-4xl) 0;
+        }
+
+        .faq-list {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .faq-item {
+            background: var(--bg-secondary);
+            border-radius: var(--radius-2xl);
+            margin-bottom: var(--space-lg);
+            box-shadow: var(--shadow-glass-sm);
+            border: 1px solid var(--border-light);
+            overflow: hidden;
+            transition: var(--transition-normal);
+        }
+
+        .faq-item:hover {
+            box-shadow: var(--shadow-glass-md);
+        }
+
+        .faq-question {
+            width: 100%;
+            background: none;
+            border: none;
+            padding: var(--space-xl);
+            text-align: left;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: var(--transition-normal);
+            font-family: inherit;
+        }
+
+        .faq-question:hover {
+            background: var(--bg-glass);
+        }
+
+        .faq-icon {
+            transition: var(--transition-normal);
+            color: var(--primary-color);
+        }
+
+        .faq-item.active .faq-icon {
+            transform: rotate(180deg);
+        }
+
+        .faq-answer {
+            padding: 0 var(--space-xl) var(--space-xl);
+            color: var(--text-secondary);
+            line-height: 1.6;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out, padding 0.3s ease-out;
+        }
+
+        .faq-item.active .faq-answer {
+            max-height: 200px;
+            padding: 0 var(--space-xl) var(--space-xl);
+        }
+
+        /* Newsletter Section */
+        .newsletter {
+            padding: var(--space-4xl) 0;
+            background: var(--gradient-primary);
+            color: white;
+            text-align: center;
+        }
+
+        .newsletter-content h2 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: var(--space-md);
+            letter-spacing: -0.02em;
+        }
+
+        .newsletter-content p {
+            font-size: 1.2rem;
+            margin-bottom: var(--space-2xl);
+            opacity: 0.9;
+        }
+
+        .newsletter-form {
+            display: flex;
+            gap: var(--space-md);
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .newsletter-input {
+            flex: 1;
+            padding: var(--space-lg);
+            border: none;
+            border-radius: var(--radius-2xl);
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(20px);
+            color: white;
+            font-family: inherit;
+        }
+
+        .newsletter-input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .newsletter-input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .newsletter-button {
+            background: white;
+            color: var(--primary-color);
+            border: none;
+            padding: var(--space-lg) var(--space-xl);
+            border-radius: var(--radius-2xl);
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition-normal);
+            font-family: inherit;
+        }
+
+        .newsletter-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Footer */
+        footer {
+            background: var(--bg-glass);
+            backdrop-filter: blur(40px) saturate(180%);
+            -webkit-backdrop-filter: blur(40px) saturate(180%);
+            color: var(--text-secondary);
+            padding: var(--space-4xl) 0 var(--space-2xl);
+            border-top: 1px solid var(--border-light);
+            box-shadow: var(--shadow-glass-lg);
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--space-2xl);
+            margin-bottom: var(--space-2xl);
+        }
+
+        .footer-section h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: var(--space-lg);
+        }
+
+        .footer-section p {
+            line-height: 1.6;
+            margin-bottom: var(--space-md);
+        }
+
+        .footer-links {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-sm);
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: var(--transition-normal);
+        }
+
+        .footer-links a:hover {
+            color: var(--primary-color);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: var(--space-xl);
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: var(--space-xl);
+            right: var(--space-xl);
+            background: var(--bg-glass);
+            backdrop-filter: blur(40px) saturate(180%);
+            -webkit-backdrop-filter: blur(40px) saturate(180%);
+            color: var(--text-primary);
+            padding: var(--space-lg) var(--space-xl);
+            border-radius: var(--radius-2xl);
+            box-shadow: var(--shadow-glass-xl);
+            z-index: 2000;
+            transition: var(--transition-normal);
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            border: 1px solid var(--border-light);
+            transform: translateX(400px);
+            font-weight: 600;
+            opacity: 0;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .toast i {
+            color: var(--success-color);
+            font-size: 1.2rem;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(48, 209, 88, 0.1);
+            border-radius: 50%;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .hamburger {
+                display: flex;
+            }
+
+            .nav-buttons {
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 100vh;
+                width: 100%;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                background: var(--bg-overlay);
+                backdrop-filter: blur(40px);
+                transition: var(--transition-normal);
+                transform: translateX(-100%);
+                z-index: 999;
+            }
+
+            .nav-buttons.open {
+                transform: translateX(0);
+            }
+
+            .auth-buttons {
+                flex-direction: column;
+                align-items: center;
+                gap: var(--space-lg);
+            }
+
+            .auth-button, .theme-toggle {
+                margin: var(--space-sm) 0;
+            }
+
+            h1 {
+                font-size: 2.5rem;
+            }
+
+            .hero p {
+                font-size: 1.2rem;
+            }
+
+            .features {
+                grid-template-columns: 1fr;
+                gap: var(--space-lg);
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: var(--space-lg);
+            }
+
+            .steps-grid, .testimonials-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .newsletter-form {
+                flex-direction: column;
+            }
+
+            .container {
+                padding: 0 var(--space-lg);
+            }
+
+            nav {
+                padding: var(--space-md) var(--space-lg);
+            }
+
+            .section-title {
+                font-size: 2rem;
+            }
+
+            .stat-number {
+                font-size: 2.5rem;
+            }
+        }
+
+        /* Enhanced Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+            border-radius: var(--radius-full);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: var(--radius-full);
+            border: 2px solid var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-dark);
+        }
+
+        /* Enhanced Selection Styling */
+        ::selection {
+            background: rgba(0, 122, 255, 0.2);
+            color: var(--text-primary);
+        }
+
+        /* Enhanced Focus Visible */
+        *:focus-visible {
+            outline: 2px solid var(--primary-color);
+            outline-offset: 2px;
+            border-radius: var(--radius-sm);
+        }
+    </style>
+</head>
+<body class="dark">
+    <!-- Floating Orbs -->
+    <div class="floating-orbs">
+        <div class="orb"></div>
+        <div class="orb"></div>
+        <div class="orb"></div>
+    </div>
+
+    <header>
+        <nav>
+            <a href="#" class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-sparkles"></i>
+                </div>
+                Orbita
+            </a>
+            <button class="hamburger" aria-label="메뉴 열기">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <div class="nav-buttons">
+                <div id="userEmailDisplay"></div>
+                <div class="auth-buttons">
+                    <button id="loginButton" class="auth-button">
+                        <i class="fas fa-sign-in-alt"></i>
+                        로그인
+                    </button>
+                    <button id="signupButton" class="auth-button">
+                        <i class="fas fa-user-plus"></i>
+                        회원 가입
+                    </button>
+                    <button id="logoutButton" class="auth-button logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                        로그아웃
+                    </button>
+                </div>
+                <button class="theme-toggle" aria-label="다크 모드 전환">☀️</button>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero container">
+            <div class="hero-content">
+                <h1>효율적인 일정 관리를 위한<br>스마트한 할 일 앱</h1>
+                <p>현대적인 디자인과 강력한 기능으로<br>당신의 생산성을 한 단계 높여보세요.</p>
+                <a href="main.html" class="cta-button">
+                    <i class="fas fa-rocket"></i>
+                    지금 시작하기
+                </a>
+            </div>
+        </section>
+
+        <!-- Stats Section -->
+        <section class="stats-section">
+            <div class="container">
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-number">10K+</div>
+                        <div class="stat-label">활성 사용자</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">50K+</div>
+                        <div class="stat-label">완료된 할 일</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">99%</div>
+                        <div class="stat-label">사용자 만족도</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">24/7</div>
+                        <div class="stat-label">오프라인 지원</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section class="features container">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-tasks"></i>
+                </div>
+                <h2>스마트한 작업 관리</h2>
+                <p>우선순위, 태그, 알림 기능으로 체계적인 할 일 관리가 가능합니다.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-palette"></i>
+                </div>
+                <h2>현대적인 디자인</h2>
+                <p>세련된 인터페이스와 부드러운 애니메이션으로 아름다운 사용자 경험을 제공합니다.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-bell"></i>
+                </div>
+                <h2>오프라인 알림 지원</h2>
+                <p>Service Worker를 통해 오프라인 상태에서도 알림이 정상적으로 작동합니다.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <h2>통계 대시보드</h2>
+                <p>할 일 완료율과 진행 상황을 시각적으로 확인하고 생산성을 분석할 수 있습니다.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-search"></i>
+                </div>
+                <h2>강력한 검색 기능</h2>
+                <p>실시간 검색과 하이라이팅으로 원하는 할 일을 빠르게 찾을 수 있습니다.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-mobile-alt"></i>
+                </div>
+                <h2>완벽한 반응형</h2>
+                <p>모든 디바이스에서 최적화된 경험을 제공하는 PWA 지원 앱입니다.</p>
+            </div>
+        </section>
+
+        <!-- How It Works Section -->
+        <section class="how-it-works">
+            <div class="container">
+                <h2 class="section-title">사용 방법</h2>
+                <div class="steps-grid">
+                    <div class="step-card">
+                        <div class="step-number">1</div>
+                        <h3>회원가입</h3>
+                        <p>간단한 이메일 인증으로 빠르게 계정을 생성하고 Orbita를 시작하세요.</p>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-number">2</div>
+                        <h3>할 일 추가</h3>
+                        <p>직관적인 인터페이스로 할 일을 추가하고 우선순위와 태그를 설정하세요.</p>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-number">3</div>
+                        <h3>진행 상황 추적</h3>
+                        <p>실시간 통계와 진행률을 확인하며 생산성을 체계적으로 관리하세요.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Testimonials Section -->
+        <section class="testimonials">
+            <div class="container">
+                <h2 class="section-title">사용자 후기</h2>
+                <div class="testimonials-grid">
+                    <div class="testimonial-card">
+                        <p class="testimonial-text">"Orbita 덕분에 일상이 훨씬 체계적으로 변했어요. 특히 오프라인 알림 기능이 정말 유용합니다!"</p>
+                        <div class="testimonial-author">
+                            <div class="author-avatar">김</div>
+                            <div class="author-info">
+                                <h4>김민수</h4>
+                                <p>프로젝트 매니저</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="testimonial-card">
+                        <p class="testimonial-text">"디자인이 정말 세련되고 사용하기 편해요. 다른 할 일 앱들과는 차원이 다른 경험이었습니다."</p>
+                        <div class="testimonial-author">
+                            <div class="author-avatar">이</div>
+                            <div class="author-info">
+                                <h4>이지은</h4>
+                                <p>UX 디자이너</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="testimonial-card">
+                        <p class="testimonial-text">"통계 기능이 특히 마음에 들어요. 내 생산성을 한눈에 볼 수 있어서 동기부여가 됩니다."</p>
+                        <div class="testimonial-author">
+                            <div class="author-avatar">박</div>
+                            <div class="author-info">
+                                <h4>박준호</h4>
+                                <p>개발자</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ Section -->
+        <section class="faq">
+            <div class="container">
+                <h2 class="section-title">자주 묻는 질문</h2>
+                <div class="faq-list">
+                    <div class="faq-item">
+                        <button class="faq-question">
+                            Orbita는 무료인가요?
+                            <i class="fas fa-chevron-down faq-icon"></i>
+                        </button>
+                        <div class="faq-answer">
+                            네, Orbita는 완전 무료로 사용할 수 있습니다. 모든 핵심 기능을 제한 없이 이용하실 수 있어요.
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question">
+                            오프라인에서도 사용할 수 있나요?
+                            <i class="fas fa-chevron-down faq-icon"></i>
+                        </button>
+                        <div class="faq-answer">
+                            네, Orbita는 PWA(Progressive Web App)로 제작되어 오프라인에서도 완벽하게 작동합니다. 알림 기능도 오프라인에서 지원됩니다.
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question">
+                            데이터는 안전하게 보관되나요?
+                            <i class="fas fa-chevron-down faq-icon"></i>
+                        </button>
+                        <div class="faq-answer">
+                            모든 데이터는 Firebase를 통해 안전하게 암호화되어 저장됩니다. 개인정보 보호를 최우선으로 생각합니다.
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <button class="faq-question">
+                            모바일에서도 사용할 수 있나요?
+                            <i class="fas fa-chevron-down faq-icon"></i>
+                        </button>
+                        <div class="faq-answer">
+                            네, Orbita는 완전한 반응형 디자인으로 제작되어 스마트폰, 태블릿, 데스크톱 모든 기기에서 최적화된 경험을 제공합니다.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Newsletter Section -->
+        <section class="newsletter">
+            <div class="container">
+                <div class="newsletter-content">
+                    <h2>업데이트 소식 받기</h2>
+                    <p>새로운 기능과 업데이트 소식을 가장 먼저 받아보세요.</p>
+                    <form class="newsletter-form">
+                        <input type="email" class="newsletter-input" placeholder="이메일 주소를 입력하세요" required>
+                        <button type="submit" class="newsletter-button">구독하기</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Orbita</h3>
+                    <p>스마트한 할 일 관리의 새로운 기준을 제시하는 현대적인 생산성 앱입니다.</p>
+                </div>
+                <div class="footer-section">
+                    <h3>기능</h3>
+                    <div class="footer-links">
+                        <a href="main.html">할 일 관리</a>
+                        <a href="main.html">통계 대시보드</a>
+                        <a href="main.html">오프라인 지원</a>
+                        <a href="main.html">실시간 검색</a>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h3>지원</h3>
+                    <div class="footer-links">
+                        <a href="#">도움말</a>
+                        <a href="#">문의하기</a>
+                        <a href="#">버그 신고</a>
+                        <a href="#">기능 요청</a>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h3>회사</h3>
+                    <div class="footer-links">
+                        <a href="#">소개</a>
+                        <a href="#">개인정보처리방침</a>
+                        <a href="#">이용약관</a>
+                        <a href="#">연락처</a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2024 Orbita. 모든 권리 보유. 스마트한 할 일 관리의 새로운 기준.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast -->
+    <div id="toast" class="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage"></span>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const themeToggle = document.querySelector('.theme-toggle');
+            const body = document.body;
+            const loginButton = document.getElementById('loginButton');
+            const logoutButton = document.getElementById('logoutButton');
+            const hamburger = document.querySelector('.hamburger');
+            const navButtons = document.querySelector('.nav-buttons');
+            const signupButton = document.getElementById('signupButton');
+            const newsletterForm = document.querySelector('.newsletter-form');
+            const faqItems = document.querySelectorAll('.faq-item');
+
+            // 회원 가입 버튼 클릭 이벤트
+            signupButton.addEventListener('click', () => {
+                window.location.href = 'signup.html';
+            });
+
+            loginButton.addEventListener('click', () => {
+                window.location.href = 'login.html';
+            });
+
+            // 로컬 스토리지에서 테마 설정 불러오기
+            const isDarkMode = localStorage.getItem('darkMode') === 'true';
+            body.classList.toggle('dark', isDarkMode);
+            updateThemeIcon(isDarkMode);
+
+            themeToggle.addEventListener('click', () => {
+                body.classList.toggle('dark');
+                const isDark = body.classList.contains('dark');
+                localStorage.setItem('darkMode', isDark);
+                updateThemeIcon(isDark);
+            });
+
+            function updateThemeIcon(isDark) {
+                themeToggle.textContent = isDark ? '☀️' : '🌙';
+            }
+
+            // 햄버거 메뉴 토글
+            hamburger.addEventListener('click', () => {
+                navButtons.classList.toggle('open');
+            });
+
+            // FAQ 토글
+            faqItems.forEach(item => {
+                const question = item.querySelector('.faq-question');
+                question.addEventListener('click', () => {
+                    const isActive = item.classList.contains('active');
+                    
+                    // 모든 FAQ 아이템 닫기
+                    faqItems.forEach(faqItem => {
+                        faqItem.classList.remove('active');
+                    });
+                    
+                    // 클릭된 아이템만 열기 (이미 열려있지 않은 경우)
+                    if (!isActive) {
+                        item.classList.add('active');
+                    }
+                });
+            });
+
+            // 뉴스레터 폼
+            newsletterForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const email = newsletterForm.querySelector('.newsletter-input').value;
+                if (email) {
+                    showToast('뉴스레터 구독이 완료되었습니다!');
+                    newsletterForm.reset();
+                }
+            });
+
+            // 스크롤 애니메이션
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        if (entry.target.classList.contains('feature-card')) {
+                            entry.target.style.animation = 'fadeInUp 1s forwards';
+                        } else if (entry.target.classList.contains('stat-item')) {
+                            entry.target.style.animation = 'fadeInUp 0.8s forwards';
+                        } else if (entry.target.classList.contains('step-card')) {
+                            entry.target.style.animation = 'fadeInUp 0.8s forwards';
+                        } else if (entry.target.classList.contains('testimonial-card')) {
+                            entry.target.style.animation = 'fadeInUp 0.8s forwards';
+                        }
+                    }
+                });
+            }, observerOptions);
+
+            // 관찰할 요소들 등록
+            document.querySelectorAll('.feature-card, .stat-item, .step-card, .testimonial-card').forEach(el => {
+                observer.observe(el);
+            });
+        });
+
+        // Toast 메시지 표시 함수
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            toastMessage.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+
+    <script type="module">
+        // Firebase 초기화
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-auth.js";
+        import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-firestore.js";
+      
+        const firebaseConfig = {
+            apiKey: "AIzaSyBfk2X_6fN4GXA5rMZMO6C-rtV4d22vDR8",
+            authDomain: "orbita-88aa5.firebaseapp.com",
+            projectId: "orbita-88aa5",
+            storageBucket: "orbita-88aa5.appspot.com",
+            messagingSenderId: "545407372590",
+            appId: "1:545407372590:web:046d5a8ee68e257a35bebf",
+            measurementId: "G-MFBX03WW67"
+        };
+      
+        // Firebase 앱 초기화
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+      
+        // DOMContentLoaded 이벤트 처리
+        document.addEventListener('DOMContentLoaded', () => {
+            const loginButton = document.getElementById('loginButton');
+            const logoutButton = document.getElementById('logoutButton');
+            const signupButton = document.getElementById('signupButton');
+            const userEmailDisplay = document.getElementById('userEmailDisplay');
+
+            // 초기 로딩 시 모든 버튼 숨기기
+            hideButtons();
+
+            // Firebase 인증 상태 변경 감지
+            onAuthStateChanged(auth, async (user) => {
+                if (user) {
+                    console.log("User is logged in:", user.email);
+                    showToast('로그인되었습니다');
+                    updateAuthButtons(true);
+                    showUserEmail(user.email);
+                
+                } else {
+                    console.log("User is not logged in");
+                    updateAuthButtons(false);
+                    showUserEmail(null);
+                }
+            });
+
+            // 로그인 버튼 클릭 이벤트
+            loginButton.addEventListener('click', () => {
+                window.location.href = 'login.html';
+            });
+
+            // 회원가입 버튼 클릭 이벤트
+            signupButton.addEventListener('click', () => {
+                window.location.href = 'signup.html';
+            });
+
+            // 로그아웃 버튼 클릭 이벤트
+            logoutButton.addEventListener('click', () => {
+                signOut(auth).then(() => {
+                    console.log("User signed out");
+                    showToast('로그아웃 되었습니다.');
+                }).catch((error) => {
+                    console.error("Sign-out error:", error);
+                    showToast('로그아웃에 실패했습니다.');
+                });
+            });
+
+            // 버튼 상태 업데이트 함수
+            function updateAuthButtons(isLoggedIn) {
+                loginButton.style.display = isLoggedIn ? 'none' : 'flex';
+                signupButton.style.display = isLoggedIn ? 'none' : 'flex';
+                logoutButton.style.display = isLoggedIn ? 'flex' : 'none';
+            }
+
+            // 모든 버튼 숨기기 함수
+            function hideButtons() {
+                loginButton.style.display = 'none';
+                signupButton.style.display = 'none';
+                logoutButton.style.display = 'none';
+            }
+
+            // 사용자 이메일 표시 함수
+            function showUserEmail(email) {
+                if (email) {
+                    userEmailDisplay.textContent = `${email}`;
+                    userEmailDisplay.style.display = 'block';
+                } else {
+                    userEmailDisplay.textContent = '';
+                    userEmailDisplay.style.display = 'none';
+                }
+            }
+        });
+    </script>
+</body>
+</html>

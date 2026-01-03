@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>사용자 선호도 조사 - 모던 To-Do 리스트 앱</title>
+    <style>
+        :root {
+            --primary-color: #3b82f6;
+            --secondary-color: #60a5fa;
+            --text-color: #1f2937;
+            --bg-color: #f3f4f6;
+            --card-bg: #ffffff;
+            --border-color: #d1d5db;
+            --button-bg: #e5e7eb;
+            --button-text: #4b5563;
+            --button-selected-bg: #3b82f6;
+            --button-selected-text: #ffffff;
+        }
+
+        .dark {
+            --primary-color: #60a5fa;
+            --secondary-color: #3b82f6;
+            --text-color: #f3f4f6;
+            --bg-color: #1f2937;
+            --card-bg: #374151;
+            --border-color: #4b5563;
+            --button-bg: #4b5563;
+            --button-text: #e5e7eb;
+            --button-selected-bg: #60a5fa;
+            --button-selected-text: #1f2937;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Arial', sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: var(--bg-color);
+            transition: background-color 0.3s, color 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            padding: 2rem;
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        h1 {
+            font-size: 2rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            color: var(--primary-color);
+        }
+
+        .question {
+            margin-bottom: 2rem;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s, transform 0.5s;
+        }
+
+        .question.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .option {
+            flex: 1 0 calc(50% - 0.5rem);
+            padding: 0.75rem;
+            background-color: var(--button-bg);
+            color: var(--button-text);
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .option:hover {
+            background-color: var(--secondary-color);
+            color: var(--button-selected-text);
+        }
+
+        .option.selected {
+            background-color: var(--button-selected-bg);
+            color: var(--button-selected-text);
+        }
+
+        .theme-toggle {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            color: var(--text-color);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .links {
+            margin-top: 2rem;
+            text-align: center;
+        }
+
+        .links a {
+            color: var(--primary-color);
+            text-decoration: none;
+            margin: 0 0.5rem;
+        }
+
+        .links a:hover {
+            text-decoration: underline;
+        }
+
+        #submit-btn, #prev-btn, #next-btn {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 1rem;
+        }
+
+        #submit-btn:hover, #prev-btn:hover, #next-btn:hover {
+            background-color: var(--secondary-color);
+        }
+
+        #prev-btn {
+            background-color: var(--button-bg);
+            color: var(--button-text);
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background-color: var(--button-bg);
+            margin-top: 2rem;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progress {
+            width: 0;
+            height: 100%;
+            background-color: var(--primary-color);
+            transition: width 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .container {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .input-field {
+            margin-bottom: 1rem;
+        }
+        .input-field label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+        .input-field input {
+            width: 100%;
+            padding: 0.75rem;
+            font-size: 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+        }
+
+        .dark .input-field input {
+            background-color: var(--card-bg); /* 어두운 카드 색상 (이미 다크 변수로 설정됨) */
+            color: var(--text-color);
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 1rem;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            .option {
+                flex: 1 0 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="theme-toggle" aria-label="다크 모드 전환">🌓</button>
+    <div class="container">
+        <h1>사용자 선호도 조사</h1>
+        <form id="preference-form">
+            <div class="input-field" style="margin-bottom: 1rem;">
+                <label for="user-name" style="display: block; margin-bottom: 0.5rem;">이름</label>
+                <input type="text" id="user-name" required placeholder="이름을 입력하세요" style="width: 100%; padding: 0.5rem; font-size: 1rem;">
+            </div>
+            <div class="question active" data-question="1">
+                <div class="question-text">주로 어떤 목적으로 To-Do 리스트를 사용하시나요?</div>
+                <div class="options">
+                    <button type="button" class="option" data-value="work">업무</button>
+                    <button type="button" class="option" data-value="personal">개인</button>
+                    <button type="button" class="option" data-value="both">둘 다</button>
+                </div>
+            </div>
+            <div class="question" data-question="2">
+                <div class="question-text">얼마나 자주 To-Do 리스트를 사용하시나요?</div>
+                <div class="options">
+                    <button type="button" class="option" data-value="daily">매일</button>
+                    <button type="button" class="option" data-value="weekly">주 1-3회</button>
+                    <button type="button" class="option" data-value="monthly">월 1-3회</button>
+                    <button type="button" class="option" data-value="rarely">거의 사용하지 않음</button>
+                </div>
+            </div>
+            <div class="question" data-question="3">
+                <div class="question-text">가장 중요하게 생각하는 기능은 무엇인가요? (복수 선택 가능)</div>
+                <div class="options">
+                    <button type="button" class="option" data-value="simplicity">간단한 사용법</button>
+                    <button type="button" class="option" data-value="sync">기기 간 동기화</button>
+                    <button type="button" class="option" data-value="reminders">알림 기능</button>
+                    <button type="button" class="option" data-value="categories">카테고리 분류</button>
+                </div>
+            </div>
+            <div class="navigation">
+                <button type="button" id="prev-btn" style="display: none;">이전</button>
+                <button type="button" id="next-btn">다음</button>
+            </div>
+            <button type="submit" id="submit-btn" style="display: none;">제출하기</button>
+        </form>
+        <div class="progress-bar">
+            <div class="progress"></div>
+        </div>
+        <div class="links">
+            <a href="index.html">홈으로</a>
+            <a href="todo-app.html">To-Do 리스트로</a>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-firestore.js";
+        import { updateProfile } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-auth.js";
+
+
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBfk2X_6fN4GXA5rMZMO6C-rtV4d22vDR8",
+            authDomain: "orbita-88aa5.firebaseapp.com",
+            projectId: "orbita-88aa5",
+            storageBucket: "orbita-88aa5.appspot.com",
+            messagingSenderId: "545407372590",
+            appId: "1:545407372590:web:046d5a8ee68e257a35bebf",
+            measurementId: "G-MFBX03WW67"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth();
+        const db = getFirestore();
+
+        const themeToggle = document.querySelector('.theme-toggle');
+        const body = document.body;
+        const form = document.getElementById('preference-form');
+        const questions = document.querySelectorAll('.question');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const progressBar = document.querySelector('.progress');
+
+        let currentQuestion = 1;
+       
+        const totalQuestions = questions.length;
+
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                const userRef = doc(db, "users", user.uid);
+                const userDoc = await getDoc(userRef);
+                if (userDoc.exists() && userDoc.data().isSurveyCompleted === true) {
+                    window.location.href = "main.html";
+                    return;
+                }
+                // isSurveyCompleted가 false 또는 문서가 없으면 info.html 작업 계속
+            } else {
+                window.location.href = "login.html";
+            }
+        });
+
+        // 테마 토글 기능
+        function toggleTheme() {
+            body.classList.toggle('dark');
+            const isDark = body.classList.contains('dark');
+            localStorage.setItem('darkMode', isDark);
+            themeToggle.textContent = isDark ? '☀️' : '🌓';
+        }
+
+        // 저장된 테마 설정 불러오기
+        if (localStorage.getItem('darkMode') === 'true') {
+            body.classList.add('dark');
+            themeToggle.textContent = '☀️';
+        }
+
+        themeToggle.addEventListener('click', toggleTheme);
+
+        // 질문 전환 함수
+        function showQuestion(questionNumber) {
+            questions.forEach(q => q.classList.remove('active'));
+            const question = document.querySelector(`.question[data-question="${questionNumber}"]`);
+            question.classList.add('active');
+
+            prevBtn.style.display = questionNumber > 1 ? 'inline-block' : 'none';
+            nextBtn.style.display = questionNumber < totalQuestions ? 'inline-block' : 'none';
+            submitBtn.style.display = questionNumber === totalQuestions ? 'inline-block' : 'none';
+
+            updateProgressBar();
+        }
+
+        // 프로그레스 바 업데이트
+        function updateProgressBar() {
+            const progress = ((currentQuestion - 1) / (totalQuestions - 1)) * 100;
+            progressBar.style.width = `${progress}%`;
+        }
+
+        // 옵션 선택 처리
+        form.addEventListener('click', function(e) {
+            if (e.target.classList.contains('option')) {
+                const isMultiSelect = e.target.closest('.question').querySelector('.question-text').textContent.includes('복수 선택');
+                if (!isMultiSelect) {
+                    e.target.closest('.options').querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+                }
+                e.target.classList.toggle('selected');
+            }
+        });
+
+        // 다음 버튼 처리
+        nextBtn.addEventListener('click', function() {
+            if (currentQuestion < totalQuestions) {
+                currentQuestion++;
+                showQuestion(currentQuestion);
+            }
+        });
+
+        // 이전 버튼 처리
+        prevBtn.addEventListener('click', function() {
+            if (currentQuestion > 1) {
+                currentQuestion--;
+                showQuestion(currentQuestion);
+            }
+        });
+
+        // 폼 제출 처리
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const user = auth.currentUser;
+            if (!user) {
+                alert('로그인이 필요합니다.');
+                window.location.href = 'login.html';
+                return;
+            }
+            const nameInput = document.getElementById('user-name');
+            const inputName = nameInput ? nameInput.value.trim() : '';
+            if (!inputName) {
+                alert('이름을 입력하세요.');
+                return;
+            }
+            
+            console.log("업데이트 전 user.uid:", user.uid);
+            try {
+                // 프로필 업데이트
+                await updateProfile(user, { displayName: inputName });
+                // Firestore 업데이트
+                const userRef = doc(db, "users", user.uid);
+                await setDoc(userRef, { 
+                    isSurveyCompleted: true
+                }, { merge: true });
+                console.log("isSurveyCompleted가 Firestore에 업데이트 되었습니다.");
+            } catch (error) {
+                console.error('프로필 업데이트 오류:', error);
+                alert('조사 완료 상태를 저장하는 중 오류가 발생했습니다.');
+                return;
+            }
+            
+            alert('선호도 조사가 제출되었습니다. 참여해 주셔서 감사합니다!');
+            window.location.href = 'main.html';
+        });
+
+        document.addEventListener('DOMContentLoaded', async () => {
+
+            const completeSurveyButton = document.getElementById('submit-btn');
+            if (completeSurveyButton) {
+                completeSurveyButton.addEventListener('click', async () => {
+                    const user = auth.currentUser;
+                    if (!user) {
+                        alert('로그인이 필요합니다.');
+                        window.location.href = 'login.html';
+                        return;
+                    }
+                    const nameInput = document.getElementById('user-name');
+                    const inputName = nameInput ? nameInput.value.trim() : '';
+                    if (!inputName) {
+                        alert('이름을 입력하세요.');
+                        return;
+                    }
+                    try {
+                        // 프로필 업데이트
+                        await updateProfile(user, { displayName: inputName });
+                        // Firestore에 업데이트
+                        const userRef = doc(db, "users", user.uid);
+                        await setDoc(userRef, { 
+                            isSurveyCompleted: true
+                        }, { merge: true });
+                        console.log("isSurveyCompleted가 Firestore에 업데이트 되었습니다.");
+                        window.location.href = 'main.html';
+                    } catch (error) {
+                        console.error('프로필 업데이트 오류:', error);
+                        alert('조사 완료 상태를 저장하는 중 오류가 발생했습니다.');
+                    }
+                });
+            }
+        });
+
+        // 초기 질문 표시
+        showQuestion(currentQuestion);
+    </script>
+</body>
+</html>

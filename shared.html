@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orbita - 공유된 할 일</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --secondary-color: #818cf8;
+            --accent-color: #f472b6;
+            --text-color: #1f2937;
+            --bg-color: #f9fafb;
+            --card-bg: #ffffff;
+            --input-border: #e2e8f0;
+            --button-bg: #4f46e5;
+            --button-hover: #4338ca;
+            --todo-bg: #f1f5f9;
+            --completed-text: #94a3b8;
+            --delete-button: #ef4444;
+            --delete-button-hover: #dc2626;
+            --sidebar-bg: #1e293b;
+            --sidebar-text: #f9fafb;
+            --priority-high: #ef4444;
+            --priority-medium: #f59e0b;
+            --priority-low: #10b981;
+            --tag-bg: #e2e8f0;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+            --memo-bg: #f8fafc;
+            --memo-border: #e2e8f0;
+        }
+
+        .dark {
+            --primary-color: #818cf8;
+            --secondary-color: #4f46e5;
+            --text-color: #f9fafb;
+            --bg-color: #111827;
+            --card-bg: #1f2937;
+            --input-border: #374151;
+            --todo-bg: #1e293b;
+            --sidebar-bg: #0f172a;
+            --tag-bg: #374151;
+            --shadow-color: rgba(255, 255, 255, 0.1);
+            --memo-bg: #1e293b;
+            --memo-border: #374151;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+            min-height: 100vh;
+            display: flex;
+        }
+
+        .sidebar {
+            width: 250px;
+            background-color: var(--sidebar-bg);
+            color: var(--sidebar-text);
+            padding: 2rem 1rem;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            margin-bottom: 2rem;
+        }
+
+        .sidebar-header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            transition: background-color 0.3s;
+        }
+
+        .user-profile:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 0.5rem;
+        }
+
+        .user-info {
+            flex-grow: 1;
+        }
+
+        .user-name {
+            font-weight: 500;
+        }
+
+        .user-email {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+
+        .sidebar-buttons {
+            margin-top: auto;
+        }
+
+        .sidebar-button {
+            background: none;
+            border: none;
+            color: var(--sidebar-text);
+            cursor: pointer;
+            padding: 0.5rem;
+            width: 100%;
+            text-align: left;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            transition: background-color 0.3s;
+        }
+
+        .sidebar-button:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-button i {
+            margin-right: 0.5rem;
+        }
+
+        .main-content {
+            flex-grow: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .header {
+            display: none;
+            background-color: var(--sidebar-bg);
+            color: var(--sidebar-text);
+            padding: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 1rem;
+            box-shadow: 0 10px 15px -3px var(--shadow-color), 0 4px 6px -2px var(--shadow-color);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: transform 0.3s ease;
+        }
+
+        .todo-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+            justify-content: flex-start;
+        }
+
+        .todo-input, .todo-priority, .todo-tag, .todo-date, .todo-time {
+            flex-grow: 1;
+            padding: 0.75rem;
+            border: 1px solid var(--input-border);
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            transition: box-shadow 0.3s, border-color 0.3s;
+        }
+
+        .todo-input:focus, .todo-priority:focus, .todo-tag:focus, .todo-date:focus, .todo-time:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.5);
+            border-color: var(--button-bg);
+        }
+
+        .add-button {
+            background-color: var(--button-bg);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.3s;
+            font-weight: 500;
+        }
+
+        .add-button:hover {
+            background-color: var(--button-hover);
+            transform: translateY(-2px);
+        }
+
+        .todo-list {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        .todo-item {
+            display: flex;
+            align-items: center;
+            background-color: var(--todo-bg);
+            padding: 1rem;
+            border-radius: 0.75rem;
+            margin-bottom: 0.75rem;
+            transition: all 0.3s;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .todo-item.removing {
+            animation: slideOut 0.3s ease-out;
+        }
+
+        @keyframes slideOut {
+            to {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+        }
+
+        .todo-checkbox {
+            margin-right: 1rem;
+            width: 1.5rem;
+            height: 1.5rem;
+            border-radius: 50%;
+            border: 2px solid var(--button-bg);
+            appearance: none;
+            cursor: pointer;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+
+        .todo-checkbox:checked {
+            background-color: var(--button-bg);
+            border-color: var(--button-bg);
+        }
+
+        .todo-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .todo-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .todo-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .todo-text {
+            transition: color 0.3s, text-decoration 0.3s;
+            font-size: 1.1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .completed .todo-text {
+            text-decoration: line-through;
+            color: var(--completed-text);
+        }
+
+        .todo-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            font-size: 0.9rem;
+            color: var(--completed-text);
+        }
+
+        .todo-tag {
+            background-color: var(--tag-bg);
+            padding: 0.2rem 0.6rem;
+            border-radius: 1rem;
+            font-weight: 500;
+        }
+
+        .todo-priority {
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .priority-high { color: var(--priority-high); }
+        .priority-medium { color: var(--priority-medium); }
+        .priority-low { color: var(--priority-low); }
+
+        .delete-button {
+            background: none;
+            border: none;
+            color: var(--delete-button);
+            cursor: pointer;
+            padding: 0.5rem;
+            transition: color 0.3s, transform 0.3s;
+            font-size: 1.2rem;
+        }
+
+        .delete-button:hover {
+            color: var(--delete-button-hover);
+            transform: scale(1.1);
+        }
+
+        .share-button {
+            background: none;
+            border: none;
+            color: var(--text-color);
+            cursor: pointer;
+            padding: 0.5rem;
+            transition: color 0.3s, transform 0.3s;
+            font-size: 1.2rem;
+        }
+
+        .share-button:hover {
+            color: var(--button-bg);
+            transform: scale(1.1);
+        }
+
+        .filters {
+            display: flex;
+            justify-content: flex-start;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-color);
+            transition: color 0.3s, transform 0.3s;
+            font-size: 1rem;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+        }
+
+        .filter-button:hover {
+            transform: translateY(-2px);
+        }
+
+        .filter-button.active {
+            color: var(--button-bg);
+            font-weight: 700;
+            background-color: rgba(79, 70, 229, 0.1);
+        }
+
+        .progress-bar {
+            height: 0.5rem;
+            background-color: var(--todo-bg);
+            border-radius: 0.25rem;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+
+        .progress {
+            height: 100%;
+            background-color: var(--button-bg);
+            transition: width 0.5s ease;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background-color: var(--card-bg);
+            margin: 15% auto;
+            padding: 2rem;
+            border-radius: 1rem;
+            width: 80%;
+            max-width: 500px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .close {
+            color: var(--text-color);
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: var(--delete-button);
+        }
+
+        #calendar {
+            height: 600px;
+        }
+
+        .fc-header-toolbar {
+            margin-bottom: 1.5em;
+        }
+
+        .fc-daygrid-day-number,
+        .fc-col-header-cell-cushion {
+            color: var(--text-color);
+        }
+
+        .fc-day-today {
+            background-color: var(--primary-color) !important;
+            opacity: 0.2;
+        }
+
+        .fc .fc-button-primary {
+            background-color: var(--button-bg);
+            border-color: var(--button-bg);
+        }
+
+        .fc .fc-button-primary:not(:disabled):active,
+        .fc .fc-button-primary:not(:disabled).fc-button-active {
+            background-color: var(--button-hover);
+            border-color: var(--button-hover);
+        }
+
+        /* 메모장 스타일 */
+        .memo-card {
+            background-color: var(--card-bg);
+            border-radius: 1rem;
+            box-shadow: 0 10px 15px -3px var(--shadow-color), 0 4px 6px -2px var(--shadow-color);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: transform 0.3s ease;
+        }
+
+        .memo-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .memo-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .memo-textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 1rem;
+            border: 1px solid var(--memo-border);
+            border-radius: 0.5rem;
+            background-color: var(--memo-bg);
+            color: var(--text-color);
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 1rem;
+            resize: vertical;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            margin-bottom: 1rem;
+        }
+
+        .memo-textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.3);
+        }
+
+        .memo-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+        }
+
+        .memo-button {
+            background-color: var(--button-bg);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.3s;
+            font-weight: 500;
+        }
+
+        .memo-button:hover {
+            background-color: var(--button-hover);
+            transform: translateY(-2px);
+        }
+
+        .memo-button.clear {
+            background-color: var(--delete-button);
+        }
+
+        .memo-button.clear:hover {
+            background-color: var(--delete-button-hover);
+        }
+
+        /* 이미지 업로드 스타일 */
+        .image-upload {
+            margin-bottom: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .image-upload-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            padding: 0.75rem;
+            background-color: var(--todo-bg);
+            border-radius: 0.5rem;
+            transition: background-color 0.3s;
+            width: fit-content;
+        }
+
+        .image-upload-label:hover {
+            background-color: var(--tag-bg);
+        }
+
+        .image-upload-input {
+            display: none;
+        }
+
+        .image-preview-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .image-preview {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            border-radius: 0.5rem;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            background-color: var(--todo-bg);
+        }
+
+        .image-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .image-delete {
+            position: absolute;
+            top: 0.25rem;
+            right: 0.25rem;
+            background-color: rgba(0, 0, 0, 0.5);
+            color: white;
+            border: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .image-delete:hover {
+            background-color: var(--delete-button);
+        }
+
+        .upload-progress {
+            width: 100%;
+            height: 4px;
+            background-color: var(--todo-bg);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+            display: none;
+        }
+
+        .upload-progress-bar {
+            height: 100%;
+            background-color: var(--primary-color);
+            width: 0;
+            transition: width 0.3s;
+        }
+
+        .upload-status {
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--primary-color);
+            display: none;
+        }
+
+        .auth-button {
+            background: none;
+            border: 1.5px solid #4f46e5;
+            color: #4f46e5;
+            border-radius: 6px;
+            padding: 0.4rem 1.1rem;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .auth-button:hover {
+            background: #4f46e5;
+            color: #fff;
+        }
+
+        .logo {
+            font-family: 'Noto Sans KR', sans-serif;
+            letter-spacing: -1px;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                display: none;
+            }
+
+            .header {
+                display: block;
+            }
+
+            .main-content {
+                padding: 1rem;
+                padding-top: 4rem;
+            }
+
+            .todo-form {
+                flex-direction: column;
+            }
+
+            .add-button {
+                width: 100%;
+            }
+
+            .filters {
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            .todo-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .todo-checkbox {
+                margin-bottom: 0.5rem;
+            }
+
+            .todo-meta  {
+                margin-top: 0.5rem;
+            }
+
+            .delete-button {
+                align-self: flex-end;
+                margin-top: 0.5rem;
+            }
+
+            #calendar {
+                height: calc(100vh - 300px);
+            }
+
+            .fc .fc-toolbar {
+                flex-direction: column;
+            }
+
+            .fc .fc-toolbar-title {
+                font-size: 1.2em;
+                margin-bottom: 0.5em;
+            }
+
+            .fc .fc-button {
+                font-size: 0.8em;
+                padding: 0.3em 0.5em;
+            }
+
+            .header-buttons {
+                display: flex;
+                gap: 0.5rem;
+            }
+
+            .header-buttons .sidebar-button {
+                padding: 0.5rem;
+                font-size: 0.9rem;
+            }
+
+            .memo-textarea {
+                min-height: 150px;
+            }
+
+            .image-preview {
+                width: 100px;
+                height: 100px;
+            }
+        }
+    </style>
+</head>
+<body class="dark">
+    <div id="sharedHeader" style="display: flex; align-items: center; gap: 1rem; padding: 1.5rem 2rem 0 2rem; position: absolute; left: 0; top: 0; width: 100%; z-index: 2000;">
+        <span class="logo" style="font-weight:700; font-size:1.3rem; color:#4f46e5;">Orbita</span>
+        <div id="sharedAuthButtons" style="margin-left:auto; display:flex; gap:0.5rem;">
+            <button id="sharedLoginBtn" class="auth-button">로그인</button>
+            <button id="sharedSignupBtn" class="auth-button">회원가입</button>
+        </div>
+    </div>
+    <div id="loadingScreen" class="loading-screen">
+        <div class="spinner"></div>
+        <p>접근 권한을 확인하는 중...</p>
+    </div>    <div id="content" style="display: none; min-height: 100vh; display: flex; align-items: center; justify-content: center; width: 100%;">
+        <!-- 할 일 내용이 여기에 표시됨 -->
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-auth.js";
+        import { getFirestore, doc, getDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBfk2X_6fN4GXA5rMZMO6C-rtV4d22vDR8",
+            authDomain: "orbita-88aa5.firebaseapp.com",
+            projectId: "orbita-88aa5",
+            storageBucket: "orbita-88aa5.appspot.com",
+            messagingSenderId: "545407372590",
+            appId: "1:545407372590:web:046d5a8ee68e257a35bebf",
+            measurementId: "G-MFBX03WW67"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // URL에서 todo ID 가져오기
+        const urlParams = new URLSearchParams(window.location.search);
+        const token = urlParams.get('token');
+        const uid = urlParams.get('uid');
+        const todoId = urlParams.get('todoId');
+
+        if (token && uid && todoId) {
+            (async function() {
+                try {
+                    // 토큰 검증 및 todo 데이터 가져오기
+                    const sharedTokenRef = doc(db, "users", uid, "todos", todoId, "sharedTokens", token);
+                    const tokenDoc = await getDoc(sharedTokenRef);
+                    if (tokenDoc.exists()) {
+                        const data = tokenDoc.data();
+                        if (data.expiresAt && data.expiresAt.toDate && data.expiresAt.toDate() < new Date()) {
+                            alert('공유 토큰이 만료되었습니다.');
+                            window.location.href = 'main.html';
+                            return;
+                        }
+                        // 공유 토큰 문서에 todo 데이터가 포함되어 있어야 함
+                        if (data.todo) {
+                            document.getElementById('loadingScreen').style.display = 'none';
+                            document.getElementById('content').style.display = 'block';
+                            displayTodo(data.todo);
+                            return;
+                        } else {
+                            alert('공유된 할 일 데이터가 없습니다.');
+                            window.location.href = 'main.html';
+                            return;
+                        }
+                    } else {
+                        alert('이 할 일에 대한 접근 권한이 없습니다.');
+                        window.location.href = 'main.html';
+                    }
+                } catch (error) {
+                    console.error('토큰 접근 오류:', error);
+                    alert('접근 권한을 확인하는 중 오류가 발생했습니다.');
+                    window.location.href = 'main.html';
+                }
+            })();
+        } else if (urlParams.get('todo')) {
+            // 기존 사용자 기반 접근
+            // 접근 권한 확인
+            async function checkAccess(user) {
+                try {
+                    if (!user) {
+                        window.location.href = 'login.html';
+                        return;
+                    }
+
+                    // 공유받은 할 일 문서 확인
+                    const sharedTodoRef = doc(db, "users", user.uid, "sharedTodos", todoId);
+                    const sharedTodoDoc = await getDoc(sharedTodoRef);
+
+                    if (!sharedTodoDoc.exists()) {
+                        // 권한 없음
+                        alert('이 할 일에 대한 접근 권한이 없습니다.');
+                        window.location.href = 'main.html';
+                        return;
+                    }
+
+                    // 권한 있음 - 컨텐츠 표시
+                    const todo = sharedTodoDoc.data();
+                    document.getElementById('loadingScreen').style.display = 'none';
+                    document.getElementById('content').style.display = 'block';
+                    displayTodo(todo);
+                } catch (error) {
+                    console.error('접근 권한 확인 실패:', error);
+                    alert('접근 권한을 확인하는 중 오류가 발생했습니다.');
+                    window.location.href = 'main.html';
+                }
+            }
+
+            // 인증 상태 감시
+            onAuthStateChanged(auth, (user) => {
+                checkAccess(user);
+            });
+
+            // 뒤로 가기 방지
+            history.pushState(null, null, location.href);
+            window.onpopstate = function () {
+                history.go(1);
+                window.location.href = 'main.html';
+            };
+
+            // 새로고침 방지
+            window.onbeforeunload = function() {
+                window.location.href = 'main.html';
+                return '이 페이지를 벗어나시겠습니까?';
+            };
+
+            // F12 개발자 도구 방지
+            document.onkeydown = function(e) {
+                if(e.keyCode == 123) { // F12
+                    return false;
+                }
+                if(e.ctrlKey && e.shiftKey && e.keyCode == 'I'.charCodeAt(0)) { // Ctrl+Shift+I
+                    return false;
+                }
+            };
+
+            // 우클릭 방지
+            document.oncontextmenu = function() { 
+                return false; 
+            };
+        } else {
+            window.location.href = 'main.html';
+        }
+
+        function formatLocalDate(date) {
+          if (!date) return '';
+          const d = new Date(date);
+          const yyyy = d.getFullYear();
+          const mm = String(d.getMonth() + 1).padStart(2, "0");
+          const dd = String(d.getDate()).padStart(2, "0");
+          return `${yyyy}년 ${mm}월 ${dd}일`;
+        }
+
+        function displayTodo(todo) {
+            const contentDiv = document.getElementById('content');
+            contentDiv.innerHTML = `                <div class="card" style="
+                    background-color: var(--card-bg);
+                    border-radius: 1rem;
+                    box-shadow: 0 10px 15px -3px var(--shadow-color);
+                    padding: 2rem;
+                    margin: 0 auto;
+                    max-width: 600px;
+                    width: 90%;
+                    color: var(--text-color);
+                    position: absolute;
+                    left: 50%;
+                    top: 50%;
+                    transform: translate(-50%, -50%);
+                ">
+                    <h1 style="
+                        font-size: 1.5rem;
+                        font-weight: 700;
+                        margin-bottom: 1rem;
+                        color: var(--primary-color);
+                    ">공유된 할 일</h1>
+                    <div style="
+                        background-color: var(--todo-bg);
+                        padding: 1.5rem;
+                        border-radius: 0.75rem;
+                    ">
+                        <div style="
+                            font-size: 1.25rem;
+                            margin-bottom: 1rem;
+                            ${todo.completed ? 'text-decoration: line-through; color: var(--completed-text);' : ''}
+                        ">${todo.text}</div>
+                        <div style="
+                            display: flex;
+                            flex-wrap: wrap;
+                            gap: 0.75rem;
+                            font-size: 0.9rem;
+                            color: var(--text-color);
+                            opacity: 0.8;
+                        ">
+                            <span style="color: var(--priority-${todo.priority});">
+                                <i class="fas fa-flag"></i> ${todo.priority}
+                            </span>
+                            ${todo.tag ? `
+                                <span style="
+                                    background-color: var(--tag-bg);
+                                    padding: 0.2rem 0.6rem;
+                                    border-radius: 1rem;
+                                ">
+                                    <i class="fas fa-tag"></i> ${todo.tag}
+                                </span>
+                            ` : ''}
+                            ${todo.date ? `
+                                <span>
+                                    <i class="far fa-calendar"></i> ${formatLocalDate(todo.date)}
+                                </span>
+                            ` : ''}
+                            ${todo.time ? `                                <span>
+                                    <i class="far fa-clock"></i> ${todo.time ? todo.time.slice(0, 5) : ''}
+                                </span>
+                            ` : ''}
+                        </div>
+                    </div>
+                    <div style="
+                        margin-top: 1.5rem;
+                        font-size: 0.9rem;
+                        color: var(--text-color);
+                        opacity: 0.7;
+                        text-align: center;
+                    ">
+                        이 할 일은 공유된 보기입니다. 수정은 할 수 없습니다.
+                    </div>
+                </div>
+            `;
+        }
+
+        const sharedHeader = document.getElementById('sharedHeader');
+        const sharedAuthButtons = document.getElementById('sharedAuthButtons');
+        const loginBtn = document.getElementById('sharedLoginBtn');
+        const signupBtn = document.getElementById('sharedSignupBtn');
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                sharedAuthButtons.style.display = 'none';
+            } else {
+                sharedAuthButtons.style.display = 'flex';
+            }
+        });
+        if (loginBtn) loginBtn.onclick = () => location.href = 'login.html';
+        if (signupBtn) signupBtn.onclick = () => location.href = 'signup.html';
+    </script>
+
+    <style>
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid var(--primary-color);
+            border-top: 5px solid transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</body>
+</html>
